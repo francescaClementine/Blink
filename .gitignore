@@ -1,0 +1,15 @@
+# Build directories
+/build/
+/builddir/
+
+# Compiled artifacts
+*.o
+*.a
+*.so
+*.so.*
+
+# Tooling
+compile_commands.json
+.cache/
+*.swp
+*~

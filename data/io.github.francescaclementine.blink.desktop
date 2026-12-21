@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Blink
+GenericName=Eye Break Reminder
+Comment=20-20-20 eye break reminder for X11 desktops
+Exec=blink
+Icon=io.github.francescaclementine.blink
+Terminal=false
+Categories=Utility;GTK;
+Keywords=eye;break;20-20-20;rest;timer;reminder;health;
+StartupNotify=false

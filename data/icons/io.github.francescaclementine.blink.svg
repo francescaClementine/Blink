@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Blink</title>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="#0f172a"/>
+  <path d="M 44 128 C 72 78, 184 78, 212 128 C 184 178, 72 178, 44 128 Z"
+        fill="none" stroke="#38bdf8" stroke-width="16" stroke-linejoin="round"/>
+  <circle cx="128" cy="128" r="34" fill="#38bdf8"/>
+  <circle cx="128" cy="128" r="15" fill="#0f172a"/>
+  <circle cx="139" cy="117" r="7" fill="#f8fafc"/>
+</svg>
