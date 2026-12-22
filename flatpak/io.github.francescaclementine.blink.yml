@@ -35,7 +35,5 @@ modules:
     sources:
       - type: git
         url: https://github.com/francescaClementine/Blink.git
-        # After tagging a release that includes metainfo.xml (e.g. v0.1.1),
-        # update both tag and commit before opening the Flathub PR.
-        tag: v0.1.0
-        commit: 35e44d8460cbb7afe54891726b308e731de130a8
+        tag: v0.1.1
+        commit: 8862990399ead7dfa6a2c25bf799212dbfa9be3b
