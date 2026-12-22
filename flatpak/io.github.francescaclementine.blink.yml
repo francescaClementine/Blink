@@ -35,5 +35,5 @@ modules:
     sources:
       - type: git
         url: https://github.com/francescaClementine/Blink.git
-        tag: v0.1.1
-        commit: 8862990399ead7dfa6a2c25bf799212dbfa9be3b
+        tag: v0.1.2
+        commit: 95094c29a97faa2362d774569e194d97339ead2c
