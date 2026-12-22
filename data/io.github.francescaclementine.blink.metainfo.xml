@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 francescaClementine -->
+<component type="desktop-application">
+  <id>io.github.francescaclementine.blink</id>
+
+  <name>Blink</name>
+  <summary>Lightweight 20-20-20 eye break reminder for X11</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <developer id="io.github.francescaclementine">
+    <name>francescaClementine</name>
+  </developer>
+
+  <description>
+    <p>
+      Blink is a minimal, offline 20-20-20 eye break reminder built in C11 and
+      GTK3 for X11 desktops (designed and tested on Manjaro XFCE). Every 20
+      minutes, it gently reminds you to look 20 feet (6 m) away for 20 seconds
+      so your eyes can rest.
+    </p>
+    <ul>
+      <li>True full-screen break overlay on every connected monitor with a smooth Cairo progress ring and calm dark theme</li>
+      <li>Never traps your keyboard or pointer — Escape always dismisses breaks, even in strict mode</li>
+      <li>Smart activity awareness: pauses and resets on idle (XScreenSaver), delays breaks during fullscreen apps, resets after suspend, and pauses on screen lock</li>
+      <li>Non-focus-stealing 10-second pre-break toast, tray countdown with timed pauses, and optional 60-minute stretch reminder</li>
+      <li>Safe local configuration and daily break/active-time statistics with zero network access</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.francescaclementine.blink.desktop</launchable>
+
+  <url type="homepage">https://github.com/francescaClementine/Blink</url>
+  <url type="bugtracker">https://github.com/francescaClementine/Blink/issues</url>
+  <url type="vcs-browser">https://github.com/francescaClementine/Blink</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#4db6ac</color>
+    <color type="primary" scheme_preference="dark">#1b4945</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Full-screen 20-20-20 break overlay with animated progress ring</caption>
+      <image>https://raw.githubusercontent.com/francescaClementine/Blink/v0.1.0/docs/screenshots/break-overlay.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings window for durations, strict mode, sound, and stretch reminders</caption>
+      <image>https://raw.githubusercontent.com/francescaClementine/Blink/v0.1.0/docs/screenshots/settings.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Today and 7-day break statistics view</caption>
+      <image>https://raw.githubusercontent.com/francescaClementine/Blink/v0.1.0/docs/screenshots/stats.png</image>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="0.1.1" date="2026-12-22">
+      <url type="details">https://github.com/francescaClementine/Blink/releases/tag/v0.1.1</url>
+      <description>
+        <p>Flathub packaging and AppStream metadata:</p>
+        <ul>
+          <li>Add AppStream MetaInfo metadata and install rule</li>
+          <li>Add Flatpak manifest and Flathub shared-modules submodule</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-12-21">
+      <url type="details">https://github.com/francescaClementine/Blink/releases/tag/v0.1.0</url>
+      <description>
+        <p>Initial release of Blink:</p>
+        <ul>
+          <li>20-20-20 monotonic timer with suspend-gap protection and unit tests</li>
+          <li>Dark full-screen multi-monitor overlay with Cairo progress ring and fade transitions</li>
+          <li>XScreenSaver idle pause/reset, fullscreen deferral, and screen lock handling</li>
+          <li>System tray countdown, lazy Settings and Stats windows, and optional stretch reminder</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1" />
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <keywords>
+    <keyword>eye</keyword>
+    <keyword>break</keyword>
+    <keyword>20-20-20</keyword>
+    <keyword>timer</keyword>
+    <keyword>reminder</keyword>
+    <keyword>health</keyword>
+  </keywords>
+</component>

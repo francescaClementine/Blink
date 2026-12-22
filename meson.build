@@ -1,7 +1,7 @@
 project(
   'blink',
   'c',
-  version: '0.1.0',
+  version: '0.1.1',
   license: 'MIT',
   meson_version: '>= 0.59.0',
   default_options: [
@@ -95,6 +95,11 @@ executable(
 install_data(
   'data/io.github.francescaclementine.blink.desktop',
   install_dir: get_option('datadir') / 'applications',
+)
+
+install_data(
+  'data/io.github.francescaclementine.blink.metainfo.xml',
+  install_dir: get_option('datadir') / 'metainfo',
 )
 
 install_data(
