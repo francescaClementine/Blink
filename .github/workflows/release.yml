@@ -48,8 +48,8 @@ jobs:
           name="blink-${ver}-linux-x86_64"
           mkdir -p "dist/${name}"
           DESTDIR="$PWD/dist/${name}" meson install -C build
-          install -Dm644 LICENSE "dist/${name}/LICENSE"
-          install -Dm644 README.md "dist/${name}/README.md"
+          install -Dm644 linux/LICENSE "dist/${name}/LICENSE"
+          install -Dm644 linux/README.md "dist/${name}/README.md"
           tar -C dist -czf "dist/${name}.tar.gz" "${name}"
 
       - name: Upload tarball artifact

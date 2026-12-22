@@ -1,0 +1,40 @@
+# Blink for Linux (X11 / XFCE)
+
+Lightweight, offline 20-20-20 eye break reminder written in **C11**, **GTK3**, **GLib**, and **Cairo**.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/break-overlay.png" alt="Blink full-screen break overlay" width="100%" />
+</p>
+
+| Pre-break warning | Settings | Stats |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/pre-break-warning.png" alt="Blink pre-break warning toast" /> | <img src="docs/screenshots/settings.png" alt="Blink Settings window" width="260" /> | <img src="docs/screenshots/stats.png" alt="Blink Stats window" width="290" /> |
+
+## Features
+
+- **20-20-20 cycle** — pure C11 monotonic timer (`CLOCK_MONOTONIC`) with `CLOCK_BOOTTIME` suspend-gap guard.
+- **Full-screen multi-monitor overlay** — `#0f1115` dark theme bundled via GResource, `#4db6ac` teal accent, tabular countdown, animated Cairo progress ring, fade in/out, responsive scaling, and RandR hotplug handling. Zero windows or redraw timers kept while hidden.
+- **Never traps input** — no keyboard/pointer grabs and no `override-redirect`; `Esc` always dismisses, even in strict mode.
+- **Activity awareness** — XScreenSaver idle pause (2 min) / reset (5 min), fullscreen deferral (`_NET_WM_STATE_FULLSCREEN`), screen-lock pause, and suspend reset.
+- **Local config & stats** — `~/.config/blink/config.ini` (`GKeyFile`, safe fallback) and `~/.local/share/blink/stats.csv` with lazy Today / 7-day windows.
+
+## Build & Install
+
+```bash
+# Manjaro / Arch (recommended — tracked by pacman)
+BUILDDIR=/tmp/blink-pkg PKGDEST=/tmp/blink-pkg SRCDEST=/tmp/blink-pkg makepkg -si
+
+# Any Linux distro (Meson)
+meson setup build --buildtype=release --prefix=/usr
+meson compile -C build
+meson test -C build --print-errorlogs -v
+sudo meson install -C build
+```
+
+See the root [README.md](../README.md) for prebuilt downloads (`.pkg.tar.zst`, `.AppImage`, `.flatpak`, `.snap`, `.tar.gz`), CLI flags, and benchmarks.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -32,12 +32,12 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/break-overlay.png" alt="Blink full-screen break overlay" width="100%" />
+  <img src="linux/docs/screenshots/break-overlay.png" alt="Blink full-screen break overlay" width="100%" />
 </p>
 
 | Pre-break warning | Settings | Stats |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/pre-break-warning.png" alt="Blink pre-break warning toast" /> | <img src="docs/screenshots/settings.png" alt="Blink Settings window" width="260" /> | <img src="docs/screenshots/stats.png" alt="Blink Stats window" width="290" /> |
+| <img src="linux/docs/screenshots/pre-break-warning.png" alt="Blink pre-break warning toast" /> | <img src="linux/docs/screenshots/settings.png" alt="Blink Settings window" width="260" /> | <img src="linux/docs/screenshots/stats.png" alt="Blink Stats window" width="290" /> |
 | *10 s non-focus-stealing toast* | *Durations, sound, strict mode &amp; autostart* | *Daily &amp; 7-day breakdown* |
 
 ---
@@ -175,20 +175,22 @@ Release build on `Linux 6.18.68-1-MANJARO x86_64` (single `eDP-1` 1920×1080 dis
 
 ```text
 blink/
-├── linux/                 # C11 / GTK3 desktop app (X11 / XFCE)
+├── linux/                 # Everything Linux (C11 / GTK3 / Meson / packaging / screenshots)
 │   ├── src/               # timer, activity, config, stats, overlay, tray, settings, stats_window, main
 │   ├── data/              # style.css, GResource, desktop entry, metainfo XML, SVG icons
+│   ├── docs/screenshots/  # Desktop UI screenshots
 │   ├── tests/             # test_timer.c, test_config.c, test_stats.c
 │   ├── flatpak/           # Flatpak manifest & Flathub shared-modules submodule
 │   ├── snap/              # Snapcraft recipe (core24 + gnome extension)
 │   ├── meson.build
 │   ├── PKGBUILD
-│   └── LICENSE
-├── android/               # Kotlin / Jetpack Compose companion app
+│   ├── LICENSE
+│   └── README.md
+├── android/               # Everything Android (Kotlin / Jetpack Compose / Gradle)
 │   ├── app/src/main/      # core (timer/config/stats), service (FGS/overlay), UI
 │   ├── app/src/test/      # BlinkTimerTest & BlinkStatsTest
+│   ├── LICENSE
 │   └── README.md
-├── docs/screenshots/      # Desktop UI screenshots
 └── .github/workflows/     # Unified ci.yml & 6-format release.yml
 ```
 
