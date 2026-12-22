@@ -904,7 +904,11 @@ int main(int argc, char **argv) {
         {NULL},
     };
 
+#if GLIB_CHECK_VERSION(2, 74, 0)
     app.gtk_app = gtk_application_new(BLINK_APP_ID, G_APPLICATION_DEFAULT_FLAGS);
+#else
+    app.gtk_app = gtk_application_new(BLINK_APP_ID, G_APPLICATION_FLAGS_NONE);
+#endif
     g_application_add_main_option_entries(G_APPLICATION(app.gtk_app), entries);
 
     g_signal_connect(app.gtk_app, "handle-local-options",
