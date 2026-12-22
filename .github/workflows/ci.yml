@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
-  build-and-test:
+  linux:
     runs-on: ubuntu-latest
 
     steps:
@@ -25,24 +25,51 @@ jobs:
             libx11-dev \
             libxss-dev \
             libcanberra-dev \
-            desktop-file-utils
+            desktop-file-utils \
+            appstream
 
       - name: Configure and build
         run: |
-          meson setup build --buildtype=release
+          meson setup build linux --buildtype=release
           meson compile -C build
 
       - name: Run unit tests
         run: meson test -C build --print-errorlogs
 
-      - name: Validate desktop entry
-        run: desktop-file-validate data/io.github.francescaclementine.blink.desktop
+      - name: Validate desktop and AppStream metadata
+        run: |
+          desktop-file-validate linux/data/io.github.francescaclementine.blink.desktop
+          appstreamcli validate --pedantic linux/data/io.github.francescaclementine.blink.metainfo.xml
 
       - name: Verify staged install
         run: meson install -C build --destdir "$PWD/stage"
 
       - name: Run sanitizer tests (ASan + UBSan)
         run: |
-          meson setup build-san -Db_sanitize=address,undefined -Db_lundef=false
+          meson setup build-san linux -Db_sanitize=address,undefined -Db_lundef=false
           meson compile -C build-san
           meson test -C build-san --print-errorlogs
+
+  android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Ensure Android SDK 36 is installed
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Run unit tests and build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon

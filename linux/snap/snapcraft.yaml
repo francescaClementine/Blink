@@ -1,6 +1,6 @@
 name: blink
 base: core24
-version: '0.1.2'
+version: '0.2.0'
 summary: Lightweight 20-20-20 eye break reminder for X11
 description: |
   Blink is a minimal, offline 20-20-20 eye break reminder written in C11 and

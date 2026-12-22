@@ -1,13 +1,14 @@
 <div align="center">
-  <img src="data/icons/io.github.francescaclementine.blink.svg" width="96" height="96" alt="Blink logo" />
+  <img src="linux/data/icons/io.github.francescaclementine.blink.svg" width="96" height="96" alt="Blink logo" />
   <h1>Blink</h1>
-  <p><strong>A calm, ultra-light 20-20-20 eye break reminder for Linux (X11 / XFCE).</strong></p>
+  <p><strong>A calm, ultra-light 20-20-20 eye break reminder for Linux (X11 / XFCE) and Android.</strong></p>
   <p>
     <a href="https://github.com/francescaClementine/Blink/actions/workflows/ci.yml"><img src="https://github.com/francescaClementine/Blink/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://github.com/francescaClementine/Blink/releases/latest"><img src="https://img.shields.io/github/v/release/francescaClementine/Blink?color=4db6ac" alt="Latest release" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4db6ac" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/platform-X11%20%2F%20XFCE-171b22" alt="Platform: X11 / XFCE" />
-    <img src="https://img.shields.io/badge/private%20RAM-9.8%20MB-171b22" alt="Private RAM: 9.8 MB" />
+    <img src="https://img.shields.io/badge/Linux-X11%20%2F%20XFCE-171b22" alt="Linux: X11 / XFCE" />
+    <img src="https://img.shields.io/badge/Android-8.0%2B-171b22" alt="Android 8.0+" />
+    <img src="https://img.shields.io/badge/private%20RAM-9.8%20MB-171b22" alt="Linux private RAM: 9.8 MB" />
   </p>
   <p>
     <a href="#screenshots">Screenshots</a> ·
@@ -23,7 +24,7 @@
 
 <p align="center">
   Every 20 minutes, look at something 20 feet (6 m) away for 20 seconds.<br />
-  Written in native <strong>C11 &amp; GTK3</strong> with a hand-crafted dark UI, smooth Cairo progress ring, and <strong>zero network access</strong>.
+  Native <strong>C11 &amp; GTK3</strong> on Linux and <strong>Kotlin &amp; Jetpack Compose</strong> on Android — sharing one calm dark UI and <strong>zero network access</strong>.
 </p>
 
 ---
@@ -45,38 +46,40 @@
 
 | | Feature | Details |
 | :---: | :--- | :--- |
-| 🖥️ | **True full-screen overlay** | Covers every connected monitor above docks and panels, with fade in/out, responsive scaling, and RandR hotplug handling. Zero windows or redraw timers kept while hidden. |
-| 🎨 | **Calm dark design** | `#0f1115` background, soft white text, single `#4db6ac` teal accent, bundled via GResource. Tabular numerals (`tnum=1`) keep the countdown rock-steady inside an animated Cairo ring. |
-| ⌨️ | **Never traps your input** | Zero keyboard/pointer grabs and no `override-redirect`. `Esc` (and window close) always dismisses — even in strict mode. |
-| 🧠 | **Smart activity awareness** | Pauses after 2 min idle and resets after 5 min idle (`XScreenSaver`), delays breaks during fullscreen apps (`_NET_WM_STATE_FULLSCREEN`), pauses on screen lock, and resets after suspend (`CLOCK_BOOTTIME` + `login1`). |
-| 🔒 | **Private &amp; offline** | No internet, no telemetry, no background browser engine. Config (`config.ini`) and stats (`stats.csv`) stay strictly local; missing or broken files fall back cleanly to defaults. |
-| ⚡ | **Tiny footprint** | **9.8 MB** private RAM (`Pss` **12.2 MB**) and **0.000%** steady-state idle CPU. |
+| 🖥️ | **Linux full-screen overlay** | Covers every connected X11 monitor above docks and panels, with fade in/out, responsive scaling, and RandR hotplug handling. Zero windows or redraw timers kept while hidden. |
+| 📱 | **Android companion app** | Toggle between **Notification** mode (with full-screen intent) and **Full-screen overlay** (`SYSTEM_ALERT_WINDOW`), plus quiet ongoing countdown notification and screen-off auto-pause. |
+| 🎨 | **Calm dark design** | `#0f1115` background, soft white text, single `#4db6ac` teal accent, tabular numerals (`tnum=1`), and smooth animated progress rings on both platforms. |
+| ⌨️ | **Never traps your input** | Zero keyboard/pointer grabs on X11; `Esc` (Linux) and `×` / Back (Android) always dismiss — even in strict mode. |
+| 🧠 | **Smart activity awareness** | Pauses/resets on idle (`XScreenSaver`), delays breaks during fullscreen apps, pauses on screen lock, and resets after suspend (`CLOCK_BOOTTIME` + `login1`) on Linux; pauses on `ACTION_SCREEN_OFF` on Android. |
+| 🔒 | **Private &amp; offline** | Zero network access, no telemetry. Local `config.ini` / `SharedPreferences` and `stats.csv` on both platforms. |
 
 ---
 
 ## Install
 
-Grab the latest release from **[GitHub Releases](https://github.com/francescaClementine/Blink/releases/latest)** (`v0.1.2` sizes shown below, verified with `SHA256SUMS.txt`):
+Every tagged release on **[GitHub Releases](https://github.com/francescaClementine/Blink/releases/latest)** attaches Linux and Android builds alongside `SHA256SUMS.txt`:
 
-| Format | Size | Install command |
-| :--- | ---: | :--- |
-| **Manjaro / Arch** (`.pkg.tar.zst`) | 43 KB | `sudo pacman -U blink-0.1.2-1-x86_64.pkg.tar.zst` |
-| **AppImage** (`.AppImage`) | 29.3 MB | `chmod +x Blink-v0.1.2-x86_64.AppImage && ./Blink-v0.1.2-x86_64.AppImage` |
-| **Flatpak bundle** (`.flatpak`) | 272 KB | `flatpak install --user Blink-v0.1.2-x86_64.flatpak` |
-| **Snap** (`.snap`) | 17.3 MB | `sudo snap install --dangerous blink_0.1.2_amd64.snap` |
-| **Generic Linux** (`.tar.gz`) | 50 KB | Extract into `/` after installing runtime deps |
+| Platform / Format | Install command |
+| :--- | :--- |
+| **Manjaro / Arch** (`blink-X.Y.Z-1-x86_64.pkg.tar.zst`) | `sudo pacman -U blink-*-x86_64.pkg.tar.zst` |
+| **AppImage** (`Blink-vX.Y.Z-x86_64.AppImage`) | `chmod +x Blink-*.AppImage && ./Blink-*.AppImage` |
+| **Flatpak bundle** (`Blink-vX.Y.Z-x86_64.flatpak`) | `flatpak install --user Blink-*.flatpak` |
+| **Snap** (`blink_X.Y.Z_amd64.snap`) | `sudo snap install --dangerous blink_*.snap` |
+| **Generic Linux** (`blink-vX.Y.Z-linux-x86_64.tar.gz`) | Extract into `/` after installing runtime deps |
+| **Android 8.0+** (`Blink-vX.Y.Z-android.apk`) | `adb install -r Blink-*-android.apk` *(or open the APK on your phone)* |
 
 > **Notes**
-> - The **Flatpak** bundle pulls `org.gnome.Platform//50` from Flathub and omits system-bus `login1` access (`CLOCK_BOOTTIME` handles suspend resets inside the sandbox).
-> - The **Snap** asset is unsigned outside the Snap Store, so `--dangerous` is required for local installs.
-> - **AppImage** supports **Start on login** automatically by storing `$APPIMAGE` instead of the temporary mount path.
+> - **Flatpak** pulls `org.gnome.Platform//50` from Flathub and omits system-bus `login1` access (`CLOCK_BOOTTIME` handles suspend resets inside the sandbox).
+> - **Snap** is unsigned outside the Snap Store, so `--dangerous` is required for local installs.
+> - **AppImage** supports **Start on login** automatically via `$APPIMAGE`.
+> - **Android** release APKs are currently debug-signed so they install directly without a separate keystore setup.
 
 <details>
-<summary><strong>Build from source (Manjaro / Arch &amp; Debian / Ubuntu)</strong></summary>
+<summary><strong>Build from source (Linux &amp; Android)</strong></summary>
 
 <br />
 
-**Dependencies**
+**Linux dependencies**
 
 ```bash
 # Manjaro / Arch
@@ -85,24 +88,35 @@ sudo pacman -S --needed meson ninja pkgconf glib2 gtk3 \
 
 # Debian / Ubuntu
 sudo apt install meson ninja-build pkg-config libglib2.0-dev libgtk-3-dev \
-  libayatana-appindicator3-dev libx11-dev libxss-dev libcanberra-dev desktop-file-utils
+  libayatana-appindicator3-dev libx11-dev libxss-dev libcanberra-dev desktop-file-utils appstream
 ```
 
-**Manjaro / Arch (`PKGBUILD`, recommended)**
+**Linux — Manjaro / Arch (`PKGBUILD`, recommended)**
 
 ```bash
+cd linux
 BUILDDIR=/tmp/blink-pkg PKGDEST=/tmp/blink-pkg SRCDEST=/tmp/blink-pkg makepkg -si
 # Uninstall: sudo pacman -R blink
 ```
 
-**Any Linux distro (Meson)**
+**Linux — Meson (any distro)**
 
 ```bash
-meson setup build-rel --buildtype=release --prefix=/usr
-meson compile -C build-rel
-meson test -C build-rel --print-errorlogs
-sudo meson install -C build-rel
-# Uninstall: sudo ninja -C build-rel uninstall
+meson setup linux/build linux --buildtype=release --prefix=/usr
+meson compile -C linux/build
+meson test -C linux/build --print-errorlogs
+sudo meson install -C linux/build
+# Uninstall: sudo ninja -C linux/build uninstall
+```
+
+**Android (JDK 21 + Android SDK 36)**
+
+```bash
+cd android
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+export ANDROID_HOME="$HOME/Android/Sdk"
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 </details>
@@ -111,13 +125,12 @@ sudo meson install -C build-rel
 
 ## Usage
 
+### Linux
+
 Launch **Blink** from your application menu or run `blink` (single-instance). Enable autostart under **Tray icon → Settings… → Start on login → Save**.
 
 - **Tray menu**: live remaining time, `Pause` / `Resume`, `Pause for 30 min`, `Pause for 1 hour`, `Break now`, `Stats…`, `Settings…`, and `Quit`.
 - **During a break**: press **`Esc`** to dismiss (always works, even in strict mode), **Skip** to start a fresh cycle (hidden in strict mode), or **Snooze** to defer.
-- **Optional reminders**: soft break chime (`libcanberra`) and a 60-minute active-time stretch notification (`org.freedesktop.Notifications`).
-
-### CLI Flags
 
 | Flag | Default | Purpose |
 | :--- | :---: | :--- |
@@ -127,16 +140,15 @@ Launch **Blink** from your application menu or run `blink` (single-instance). En
 | `--idle-pause-seconds=SEC` | `120` | Idle time to auto-pause |
 | `--idle-reset-seconds=SEC` | `300` | Idle time to reset cycle |
 
-### Local Files
+Local files: `~/.config/blink/config.ini` (`GKeyFile`) and `~/.local/share/blink/stats.csv`.
 
-| Path | Format &amp; contents |
-| :--- | :--- |
-| `~/.config/blink/config.ini` | `GKeyFile` settings (`work_seconds`, `break_seconds`, `snooze_seconds`, `idle_pause_seconds`, `idle_reset_seconds`, `sound_enabled`, `strict_mode`, `stretch_reminder_enabled`, `start_on_login`). Missing/corrupt entries fall back safely to defaults. |
-| `~/.local/share/blink/stats.csv` | `date,completed_breaks,skipped_breaks,snoozed_breaks,active_seconds` with automatic midnight rollover. Both **Settings…** and **Stats…** windows are created on demand and destroyed when closed. |
+### Android
+
+Open **Blink**, pick **Notification** or **Full-screen overlay** under **Settings**, use **Test 15s/5s** if you want a quick check, and tap **Start Blink** on the **Timer** tab. See [android/README.md](android/README.md) for details.
 
 ---
 
-## Benchmarks
+## Benchmarks (Linux)
 
 Release build on `Linux 6.18.68-1-MANJARO x86_64` (single `eDP-1` 1920×1080 display, active work mode, 30 s steady-state window `t=5s` → `t=35s`):
 
@@ -150,11 +162,37 @@ Release build on `Linux 6.18.68-1-MANJARO x86_64` (single `eDP-1` 1920×1080 dis
 
 > Total `VmRSS` exceeds 30 MB because shared GTK3, Cairo, Pango, and D-Bus libraries map ~35 MB of `Shared_Clean` pages; Blink's private footprint is **9.8 MB** (`Pss` **12.2 MB**).
 >
-> **Verification scope:** A 1-hour soak, dual-monitor hotplug (only `eDP-1` was attached), `valgrind` (not installed), and live desktop launches of the CI-built `.AppImage` / `.flatpak` / `.snap` packages were not run on this host. Under ASan + LSan + UBSan, all 3 unit tests passed with zero leaks/UB and a live work → break → work → `SIGTERM` run showed zero Blink `src/` leak frames (remaining reports came from one-time `libfontconfig` / `libpangoft2` / `libexpat` caches).
+> **Verification scope:** A 1-hour soak, dual-monitor hotplug (only `eDP-1` was attached), `valgrind` (not installed), live desktop runs of the CI-built `.AppImage` / `.flatpak` / `.snap` packages, and a physical Android phone launch were not run on this host.
 
 ---
 
 ## Development
+
+<details>
+<summary><strong>Repository layout</strong></summary>
+
+<br />
+
+```text
+blink/
+├── linux/                 # C11 / GTK3 desktop app (X11 / XFCE)
+│   ├── src/               # timer, activity, config, stats, overlay, tray, settings, stats_window, main
+│   ├── data/              # style.css, GResource, desktop entry, metainfo XML, SVG icons
+│   ├── tests/             # test_timer.c, test_config.c, test_stats.c
+│   ├── flatpak/           # Flatpak manifest & Flathub shared-modules submodule
+│   ├── snap/              # Snapcraft recipe (core24 + gnome extension)
+│   ├── meson.build
+│   ├── PKGBUILD
+│   └── LICENSE
+├── android/               # Kotlin / Jetpack Compose companion app
+│   ├── app/src/main/      # core (timer/config/stats), service (FGS/overlay), UI
+│   ├── app/src/test/      # BlinkTimerTest & BlinkStatsTest
+│   └── README.md
+├── docs/screenshots/      # Desktop UI screenshots
+└── .github/workflows/     # Unified ci.yml & 6-format release.yml
+```
+
+</details>
 
 <details>
 <summary><strong>Testing &amp; validation</strong></summary>
@@ -162,60 +200,27 @@ Release build on `Linux 6.18.68-1-MANJARO x86_64` (single `eDP-1` 1920×1080 dis
 <br />
 
 ```bash
-meson setup build
-meson compile -C build
-meson test -C build --print-errorlogs -v
-```
+# Linux unit tests & metadata checks
+meson setup linux/build linux
+meson compile -C linux/build
+meson test -C linux/build --print-errorlogs -v
+desktop-file-validate linux/data/io.github.francescaclementine.blink.desktop
+appstreamcli validate --pedantic linux/data/io.github.francescaclementine.blink.metainfo.xml
 
-| Suite | Coverage | Toolkit deps |
-| :--- | :--- | :--- |
-| `blink:timer` | Transitions, idle pause/reset, fullscreen delay, suspend/lock resets, warning, timed pauses, wakeup alignment, stretch reminder | `libc` only |
-| `blink:config` | Defaults, round-trip, corrupt/out-of-range fallback, XDG autostart quoting &amp; `$APPIMAGE` handling | GLib only |
-| `blink:stats` | Date parsing, break counters, active ms accumulation, midnight rollover, 7-day window, corrupt CSV handling | GLib only |
-
-Quick live UI test (leaves `config.ini` untouched) &amp; metadata checks:
-
-```bash
-./build/blink --work-seconds 15 --break-seconds 5 --snooze-seconds 20 \
+# Linux quick live UI test (leaves config.ini untouched)
+./linux/build/blink --work-seconds 15 --break-seconds 5 --snooze-seconds 20 \
   --idle-pause-seconds 10 --idle-reset-seconds 20
 
-meson setup build-san -Db_sanitize=address,undefined -Db_lundef=false
-meson test -C build-san --print-errorlogs
-desktop-file-validate data/io.github.francescaclementine.blink.desktop
-appstreamcli validate --pedantic data/io.github.francescaclementine.blink.metainfo.xml
+# Android unit tests
+(cd android && JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME="$HOME/Android/Sdk" ./gradlew testDebugUnitTest)
 ```
 
 </details>
 
-<details>
-<summary><strong>Project layout</strong></summary>
-
-<br />
-
-```text
-src/
-├── timer.{h,c}         # Pure C11 state machine (no GTK/GLib/X11)
-├── activity.{h,c}      # XScreenSaver idle & fullscreen detection
-├── config.{h,c}        # GKeyFile config & XDG autostart (no GTK)
-├── stats.{h,c}         # Daily stats model & CSV storage (no GTK)
-├── overlay.{h,c}       # Full-screen overlay, Cairo ring & warning toast
-├── tray.{h,c}          # libayatana-appindicator3 tray menu
-├── settings.{h,c}      # Lazy dark GTK3 settings window
-├── stats_window.{h,c}  # Lazy dark GTK3 stats window
-└── main.c              # GtkApplication, D-Bus & sound
-data/                   # style.css, blink.gresource.xml, desktop, metainfo, SVG icons
-flatpak/                # Flatpak manifest & Flathub shared-modules submodule
-snap/                   # Snapcraft recipe (core24 + gnome extension)
-tests/                  # test_timer.c, test_config.c, test_stats.c
-.github/workflows/      # ci.yml & multi-format release.yml
-```
-
-</details>
-
-> **Known notes:** `libayatana-appindicator3` 0.6.1 logs a deprecation warning recommending `libayatana-appindicator-glib`. X11-only for now (Wayland is not yet supported).
+> **Known notes:** `libayatana-appindicator3` 0.6.1 logs a deprecation warning recommending `libayatana-appindicator-glib`. Linux builds are X11-only for now (Wayland is not yet supported).
 
 ---
 
 <div align="center">
-  <p>Licensed under the <a href="LICENSE">MIT License</a> · Built with C11, GTK3 &amp; Cairo</p>
+  <p>Licensed under the <a href="LICENSE">MIT License</a> · Built for Linux &amp; Android</p>
 </div>
