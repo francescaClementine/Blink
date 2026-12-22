@@ -279,8 +279,13 @@ bool blink_autostart_set_enabled(bool enabled,
     char *owned_exec = NULL;
     const char *target_exec = exec_path;
     if (target_exec == NULL || target_exec[0] == '\0') {
-        owned_exec = g_file_read_link("/proc/self/exe", NULL);
-        target_exec = (owned_exec != NULL) ? owned_exec : "blink";
+        const char *appimage_path = g_getenv("APPIMAGE");
+        if (appimage_path != NULL && appimage_path[0] != '\0') {
+            target_exec = appimage_path;
+        } else {
+            owned_exec = g_file_read_link("/proc/self/exe", NULL);
+            target_exec = (owned_exec != NULL) ? owned_exec : "blink";
+        }
     }
 
     char *dir = g_path_get_dirname(target_path);

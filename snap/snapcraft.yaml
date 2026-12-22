@@ -1,0 +1,55 @@
+name: blink
+base: core24
+version: '0.1.2'
+summary: Lightweight 20-20-20 eye break reminder for X11
+description: |
+  Blink is a minimal, offline 20-20-20 eye break reminder written in C11 and
+  GTK3 for X11 desktops (designed and tested on Manjaro XFCE). Every 20
+  minutes, it opens a calm dark full-screen overlay with a smooth Cairo
+  progress ring across every connected monitor, pauses automatically when idle
+  or locked, defers breaks during fullscreen apps, never traps your keyboard,
+  and tracks local daily break stats with zero network access.
+
+grade: stable
+confinement: strict
+license: MIT
+icon: data/icons/io.github.francescaclementine.blink.svg
+website: https://github.com/francescaClementine/Blink
+source-code: https://github.com/francescaClementine/Blink
+issues: https://github.com/francescaClementine/Blink/issues
+
+apps:
+  blink:
+    command: usr/bin/blink
+    desktop: usr/share/applications/io.github.francescaclementine.blink.desktop
+    extensions: [gnome]
+    plugs:
+      - desktop
+      - desktop-legacy
+      - x11
+      - audio-playback
+      - unity7
+
+parts:
+  blink:
+    plugin: meson
+    source: .
+    meson-parameters:
+      - --buildtype=release
+      - --prefix=/usr
+    build-packages:
+      - libglib2.0-dev
+      - libgtk-3-dev
+      - libayatana-appindicator3-dev
+      - libx11-dev
+      - libxss-dev
+      - libcanberra-dev
+      - pkg-config
+    stage-packages:
+      - libayatana-appindicator3-1
+      - libayatana-ido3-0.4-0
+      - libayatana-indicator3-7
+      - libdbusmenu-gtk3-4
+      - libdbusmenu-glib4
+      - libxss1
+      - libcanberra0t64

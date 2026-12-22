@@ -199,6 +199,17 @@ static void test_autostart(const char *tmp_dir) {
     CHECK(blink_autostart_set_enabled(false, NULL, desktop));
     CHECK(!g_file_test(desktop, G_FILE_TEST_EXISTS));
 
+    /* Inside an AppImage, $APPIMAGE is written instead of /proc/self/exe. */
+    CHECK(g_setenv("APPIMAGE", "/home/user/Apps/Blink 0.1.2.AppImage", TRUE));
+    CHECK(blink_autostart_set_enabled(true, NULL, desktop));
+    content = NULL;
+    CHECK(g_file_get_contents(desktop, &content, NULL, NULL));
+    CHECK(strstr(content,
+                 "Exec=\"/home/user/Apps/Blink 0.1.2.AppImage\"\n") != NULL);
+    g_free(content);
+    g_unsetenv("APPIMAGE");
+    CHECK(blink_autostart_set_enabled(false, NULL, desktop));
+
     char *autostart_dir = g_path_get_dirname(desktop);
     g_rmdir(autostart_dir);
     g_free(autostart_dir);

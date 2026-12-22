@@ -47,8 +47,11 @@
 ### Prebuilt release ([GitHub Releases](https://github.com/francescaClementine/Blink/releases/latest))
 
 Each tagged release attaches:
-- `blink-X.Y.Z-1-x86_64.pkg.tar.zst` (Manjaro / Arch): `sudo pacman -U blink-*.pkg.tar.zst`
-- `blink-vX.Y.Z-linux-x86_64.tar.gz` (generic Linux, extract into `/` after installing runtime deps)
+- **Manjaro / Arch** (`blink-X.Y.Z-1-x86_64.pkg.tar.zst`): `sudo pacman -U blink-*.pkg.tar.zst`
+- **AppImage** (`Blink-vX.Y.Z-x86_64.AppImage`): `chmod +x Blink-*.AppImage && ./Blink-*.AppImage`
+- **Flatpak** (`Blink-vX.Y.Z-x86_64.flatpak`): `flatpak install --user Blink-*.flatpak` *(pulls `org.gnome.Platform//50` from Flathub)*
+- **Snap** (`blink_X.Y.Z_amd64.snap`): `sudo snap install --dangerous blink_*.snap` *(unsigned local release asset)*
+- **Generic tarball** (`blink-vX.Y.Z-linux-x86_64.tar.gz`): extract into `/` after installing runtime deps
 - `SHA256SUMS.txt`
 
 ### Build from source

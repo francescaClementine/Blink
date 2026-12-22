@@ -56,6 +56,16 @@
   </screenshots>
 
   <releases>
+    <release version="0.1.2" date="2026-12-22">
+      <url type="details">https://github.com/francescaClementine/Blink/releases/tag/v0.1.2</url>
+      <description>
+        <p>Multi-format Linux release packaging:</p>
+        <ul>
+          <li>Add AppImage, Flatpak bundle, and Snap release builds</li>
+          <li>Use APPIMAGE path for autostart entries when launched from an AppImage</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-12-22">
       <url type="details">https://github.com/francescaClementine/Blink/releases/tag/v0.1.1</url>
       <description>

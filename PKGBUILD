@@ -1,7 +1,7 @@
 # Maintainer: francescaClementine <226865032+francescaClementine@users.noreply.github.com>
 
 pkgname=blink
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc='Lightweight 20-20-20 eye break reminder for X11/XFCE'
 arch=('x86_64')
