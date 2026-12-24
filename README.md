@@ -24,7 +24,7 @@
 
 <p align="center">
   Every 20 minutes, look at something 20 feet (6 m) away for 20 seconds.<br />
-  Native <strong>C11 &amp; GTK3</strong> on Linux and <strong>Kotlin &amp; Jetpack Compose</strong> on Android — sharing one calm dark UI and <strong>zero network access</strong>.
+  Native <strong>C11 &amp; GTK3</strong> on Linux and <strong>Kotlin &amp; Jetpack Compose</strong> on Android — sharing one calm dark ui and <strong>zero network access</strong>.
 </p>
 
 ---
