@@ -310,6 +310,15 @@ class BlinkService : Service() {
             overlay.show(config, remMs, currentBreakPrompt)
         } else {
             postBreakNotification()
+            if (config.breakMode == BreakMode.OVERLAY) {
+                runCatching {
+                    startActivity(
+                        Intent(this, BreakActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        },
+                    )
+                }
+            }
         }
     }
 

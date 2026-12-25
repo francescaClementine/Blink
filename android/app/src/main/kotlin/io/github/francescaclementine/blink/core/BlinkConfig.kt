@@ -12,7 +12,7 @@ data class BlinkConfig(
     val breakSeconds: Int = DEFAULT_BREAK_SECONDS,
     val snoozeSeconds: Int = DEFAULT_SNOOZE_SECONDS,
     val awayResetSeconds: Int = DEFAULT_AWAY_RESET_SECONDS,
-    val breakMode: BreakMode = BreakMode.NOTIFICATION,
+    val breakMode: BreakMode = BreakMode.OVERLAY,
     val soundEnabled: Boolean = false,
     val strictMode: Boolean = false,
     val stretchReminderEnabled: Boolean = false,
@@ -47,8 +47,8 @@ class BlinkConfigStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun load(): BlinkConfig {
-        val modeName = prefs.getString(KEY_BREAK_MODE, BreakMode.NOTIFICATION.name)
-        val mode = BreakMode.entries.firstOrNull { it.name == modeName } ?: BreakMode.NOTIFICATION
+        val modeName = prefs.getString(KEY_BREAK_MODE, BreakMode.OVERLAY.name)
+        val mode = BreakMode.entries.firstOrNull { it.name == modeName } ?: BreakMode.OVERLAY
         return BlinkConfig(
             workSeconds = prefs.getInt(KEY_WORK_SECONDS, BlinkConfig.DEFAULT_WORK_SECONDS),
             breakSeconds = prefs.getInt(KEY_BREAK_SECONDS, BlinkConfig.DEFAULT_BREAK_SECONDS),

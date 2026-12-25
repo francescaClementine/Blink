@@ -11,6 +11,8 @@ data class BlinkSnapshot(
     val phase: BlinkPhase = BlinkPhase.STOPPED,
     val remainingSeconds: Long = BlinkConfig.DEFAULT_WORK_SECONDS.toLong(),
     val progress: Float = 1f,
+    val deadlineElapsedMs: Long = 0L,
+    val phaseDurationMs: Long = BlinkConfig.DEFAULT_WORK_SECONDS * 1000L,
     val timedPauseRemainingSeconds: Long = 0L,
     val breakPrompt: String = BlinkTimer.BREAK_PROMPTS.first(),
     val config: BlinkConfig = BlinkConfig(),
@@ -52,10 +54,18 @@ object BlinkRuntime {
         breakPrompt: String = _state.value.breakPrompt,
     ) {
         val today = LocalDate.now()
+        val remMs = timer.remainingMs(nowMs)
+        val activeDeadline = if (timer.phase == BlinkPhase.WORK || timer.phase == BlinkPhase.BREAK) {
+            nowMs + remMs
+        } else {
+            0L
+        }
         _state.value = BlinkSnapshot(
             phase = timer.phase,
             remainingSeconds = timer.remainingSeconds(nowMs),
             progress = timer.progress(nowMs),
+            deadlineElapsedMs = activeDeadline,
+            phaseDurationMs = timer.phaseDurationMs.coerceAtLeast(1000L),
             timedPauseRemainingSeconds = timer.timedPauseRemainingSeconds(nowMs),
             breakPrompt = breakPrompt,
             config = config,

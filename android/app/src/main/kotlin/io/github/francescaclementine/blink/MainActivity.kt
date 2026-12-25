@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -48,9 +49,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlin.math.ceil
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -171,6 +175,14 @@ private fun BlinkAppRoot() {
             when (activeTab) {
                 BlinkTab.TIMER -> TimerScreen(
                     snapshot = snapshot,
+                    hasOverlayPermission = hasOverlayPermission,
+                    onOpenOverlaySettings = {
+                        val intent = Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${context.packageName}"),
+                        )
+                        context.startActivity(intent)
+                    },
                     onStart = {
                         requestNotificationsIfNeeded()
                         BlinkService.sendAction(context, BlinkService.ACTION_START)
@@ -258,6 +270,8 @@ private fun BlinkBottomBar(
 @Composable
 private fun TimerScreen(
     snapshot: BlinkSnapshot,
+    hasOverlayPermission: Boolean,
+    onOpenOverlaySettings: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onPause: () -> Unit,
@@ -268,6 +282,35 @@ private fun TimerScreen(
     onSkip: () -> Unit,
     onSnooze: () -> Unit,
 ) {
+    var liveNowMs by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(snapshot.phase, snapshot.deadlineElapsedMs) {
+        while (
+            (snapshot.phase == BlinkPhase.WORK || snapshot.phase == BlinkPhase.BREAK) &&
+            snapshot.deadlineElapsedMs > 0L
+        ) {
+            liveNowMs = SystemClock.elapsedRealtime()
+            val rem = (snapshot.deadlineElapsedMs - liveNowMs).coerceAtLeast(0L)
+            if (rem <= 0L) break
+            val waitMs = (rem % 1000L).let { if (it == 0L) 1000L else it }.coerceAtMost(1000L)
+            delay(waitMs)
+        }
+    }
+
+    val isLiveTicking = (snapshot.phase == BlinkPhase.WORK || snapshot.phase == BlinkPhase.BREAK) &&
+        snapshot.deadlineElapsedMs > 0L
+    val displayRemainingSeconds = if (isLiveTicking) {
+        val rem = (snapshot.deadlineElapsedMs - liveNowMs).coerceAtLeast(0L)
+        if (rem <= 0L) 0L else ceil(rem / 1000.0).toLong()
+    } else {
+        snapshot.remainingSeconds
+    }
+    val displayProgress = if (isLiveTicking && snapshot.phaseDurationMs > 0L) {
+        ((snapshot.deadlineElapsedMs - liveNowMs).coerceAtLeast(0L).toFloat() /
+            snapshot.phaseDurationMs.toFloat()).coerceIn(0f, 1f)
+    } else {
+        snapshot.progress
+    }
+
     val (statusLabel, statusColor) = when (snapshot.phase) {
         BlinkPhase.STOPPED -> "Ready" to BlinkTextMuted
         BlinkPhase.WORK -> "Focusing" to BlinkAccent
@@ -325,7 +368,35 @@ private fun TimerScreen(
             }
         }
 
-        Spacer(Modifier.height(36.dp))
+        if (snapshot.config.breakMode == BreakMode.OVERLAY && !hasOverlayPermission) {
+            Spacer(Modifier.height(18.dp))
+            Surface(
+                color = BlinkSurface,
+                border = BorderStroke(1.dp, BlinkAccentBorder),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = "Allow full-screen breaks so Blink can pop up over other apps when it's time to rest.",
+                        fontSize = 13.sp,
+                        color = BlinkText,
+                    )
+                    OutlinedButton(
+                        onClick = onOpenOverlaySettings,
+                        shape = RoundedCornerShape(999.dp),
+                        border = BorderStroke(1.dp, BlinkAccentBorder),
+                    ) {
+                        Text("Enable full-screen breaks", color = BlinkAccent, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(28.dp))
 
         Box(
             modifier = Modifier.size(250.dp),
@@ -349,7 +420,7 @@ private fun TimerScreen(
                     size = Size(r * 2f, r * 2f),
                     style = Stroke(width = stroke, cap = StrokeCap.Round),
                 )
-                if (snapshot.progress > 0.001f) {
+                if (displayProgress > 0.001f) {
                     drawArc(
                         color = if (snapshot.phase == BlinkPhase.PAUSED || snapshot.phase == BlinkPhase.STOPPED) {
                             BlinkBorderStrong
@@ -357,7 +428,7 @@ private fun TimerScreen(
                             BlinkAccent
                         },
                         startAngle = -90f,
-                        sweepAngle = snapshot.progress.coerceIn(0f, 1f) * 360f,
+                        sweepAngle = displayProgress.coerceIn(0f, 1f) * 360f,
                         useCenter = false,
                         topLeft = Offset(center.x - r, center.y - r),
                         size = Size(r * 2f, r * 2f),
@@ -367,7 +438,7 @@ private fun TimerScreen(
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = BlinkTimer.formatRemaining(snapshot.remainingSeconds),
+                    text = BlinkTimer.formatRemaining(displayRemainingSeconds),
                     fontSize = 54.sp,
                     fontWeight = FontWeight.Light,
                     color = BlinkText,

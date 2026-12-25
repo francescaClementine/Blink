@@ -1,6 +1,7 @@
 package io.github.francescaclementine.blink
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -26,6 +27,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlin.math.ceil
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -75,14 +81,36 @@ class BreakActivity : ComponentActivity() {
                     }
                 }
 
+                var nowMs by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+                LaunchedEffect(snapshot.phase, snapshot.deadlineElapsedMs) {
+                    while (snapshot.phase == BlinkPhase.BREAK && snapshot.deadlineElapsedMs > 0L) {
+                        nowMs = SystemClock.elapsedRealtime()
+                        val rem = (snapshot.deadlineElapsedMs - nowMs).coerceAtLeast(0L)
+                        if (rem <= 0L) break
+                        delay((rem % 1000L).let { if (it == 0L) 1000L else it }.coerceAtMost(1000L))
+                    }
+                }
+
+                val liveRemainingSeconds = if (snapshot.phase == BlinkPhase.BREAK && snapshot.deadlineElapsedMs > 0L) {
+                    val rem = (snapshot.deadlineElapsedMs - nowMs).coerceAtLeast(0L)
+                    if (rem <= 0L) 0L else ceil(rem / 1000.0).toLong()
+                } else {
+                    snapshot.remainingSeconds
+                }
+                val liveProgress = if (snapshot.phase == BlinkPhase.BREAK && snapshot.deadlineElapsedMs > 0L && snapshot.phaseDurationMs > 0L) {
+                    ((snapshot.deadlineElapsedMs - nowMs).coerceAtLeast(0L).toFloat() / snapshot.phaseDurationMs.toFloat()).coerceIn(0f, 1f)
+                } else {
+                    snapshot.progress
+                }
+
                 BreakFullScreenContent(
                     ruleText = BlinkTimer.formatRuleText(
                         snapshot.config.workSeconds,
                         snapshot.config.breakSeconds,
                     ),
                     cueText = snapshot.breakPrompt,
-                    remainingSeconds = snapshot.remainingSeconds,
-                    progress = snapshot.progress,
+                    remainingSeconds = liveRemainingSeconds,
+                    progress = liveProgress,
                     snoozeSeconds = snapshot.config.snoozeSeconds,
                     strictMode = snapshot.config.strictMode,
                     onSkip = dismiss,

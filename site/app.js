@@ -110,6 +110,36 @@
     });
   }
 
+  // Platform tabs in Download section
+  const tabs = Array.from(document.querySelectorAll(".platform-tab"));
+  const panels = Array.from(document.querySelectorAll(".download-panel"));
+
+  function activateTab(activeTab) {
+    const targetId = activeTab.getAttribute("aria-controls");
+    for (const tab of tabs) {
+      const selected = tab === activeTab;
+      tab.classList.toggle("is-active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+    }
+    for (const panel of panels) {
+      panel.hidden = panel.id !== targetId;
+    }
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => activateTab(tab));
+    tab.addEventListener("keydown", (event) => {
+      const idx = tabs.indexOf(tab);
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        const next = tabs[(idx + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+        activateTab(next);
+        next.focus();
+      }
+    });
+  }
+
+  // Copy install command
   function fallbackCopy(text) {
     const area = document.createElement("textarea");
     area.value = text;
