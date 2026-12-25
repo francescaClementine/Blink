@@ -739,3 +739,24 @@ void blink_timer_format_remaining(int64_t seconds, char *buf, size_t buf_size) {
                  (long long)secs);
     }
 }
+
+static const char *const BLINK_BREAK_PROMPTS[] = {
+    "Look far away and blink.",
+    "Blink slowly a few times.",
+    "Relax your shoulders and unclench your jaw.",
+    "Soften your gaze on a distant object.",
+    "Rest your eyes closed for a moment.",
+    "Check your posture and drop your shoulders.",
+};
+
+size_t blink_timer_break_prompt_count(void) {
+    return sizeof(BLINK_BREAK_PROMPTS) / sizeof(BLINK_BREAK_PROMPTS[0]);
+}
+
+const char *blink_timer_break_prompt(bool rotating, uint64_t break_index) {
+    if (!rotating) {
+        return BLINK_BREAK_PROMPTS[0];
+    }
+    size_t count = blink_timer_break_prompt_count();
+    return BLINK_BREAK_PROMPTS[break_index % count];
+}

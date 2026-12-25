@@ -20,6 +20,7 @@ void blink_overlay_set_durations(BlinkOverlay *overlay,
                                  int64_t work_seconds,
                                  int64_t break_seconds);
 void blink_overlay_set_strict_mode(BlinkOverlay *overlay, bool strict_mode);
+void blink_overlay_set_cue_text(BlinkOverlay *overlay, const char *cue_text);
 void blink_overlay_set_cycle_timing(BlinkOverlay *overlay,
                                     int64_t deadline_ms,
                                     int64_t total_ms);

@@ -666,6 +666,21 @@ static void test_stretch_reminder(void) {
     CHECK(timer.stretch_active_ms == 0);
 }
 
+static void test_break_prompts(void) {
+    size_t count = blink_timer_break_prompt_count();
+    CHECK(count >= 2);
+    const char *first = blink_timer_break_prompt(true, 0);
+    CHECK(strcmp(first, "Look far away and blink.") == 0);
+
+    for (size_t i = 0; i < count; i++) {
+        CHECK(strcmp(blink_timer_break_prompt(false, i), first) == 0);
+    }
+
+    const char *second = blink_timer_break_prompt(true, 1);
+    CHECK(strcmp(second, first) != 0);
+    CHECK(strcmp(blink_timer_break_prompt(true, count), first) == 0);
+}
+
 int main(void) {
     test_init_and_validation();
     test_work_break_cycle_and_suspend_jump();
@@ -680,6 +695,7 @@ int main(void) {
     test_timed_pause();
     test_apply_config();
     test_stretch_reminder();
+    test_break_prompts();
     printf("All timer tests passed.\n");
     return 0;
 }

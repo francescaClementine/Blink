@@ -18,6 +18,7 @@ typedef struct {
     GtkWidget *window;
     GtkWidget *rule_label;
     GtkWidget *countdown_label;
+    GtkWidget *cue_label;
     GtkWidget *ring_area;
     GtkWidget *snooze_btn;
     GtkWidget *skip_btn;
@@ -57,6 +58,7 @@ struct BlinkOverlay {
     bool fading_out;
     bool strict_mode;
     bool visible;
+    char cue_text[128];
     GtkWidget *warning_window;
     GtkWidget *warning_label;
 };
@@ -456,7 +458,9 @@ static OverlayWindow *create_overlay_window(BlinkOverlay *overlay,
     apply_font_size(countdown, countdown_px, true);
     gtk_overlay_add_overlay(GTK_OVERLAY(ring_overlay), countdown);
 
-    GtkWidget *cue = gtk_label_new("Look far away and blink.");
+    GtkWidget *cue = gtk_label_new(overlay->cue_text);
+    gtk_label_set_justify(GTK_LABEL(cue), GTK_JUSTIFY_CENTER);
+    gtk_label_set_line_wrap(GTK_LABEL(cue), TRUE);
     gtk_style_context_add_class(gtk_widget_get_style_context(cue), "blink-cue");
     apply_font_size(cue, cue_px, false);
 
@@ -511,6 +515,7 @@ static OverlayWindow *create_overlay_window(BlinkOverlay *overlay,
     ow->window = win;
     ow->rule_label = rule;
     ow->countdown_label = countdown;
+    ow->cue_label = cue;
     ow->ring_area = ring_area;
     ow->snooze_btn = snooze_btn;
     ow->skip_btn = skip_btn;
@@ -744,6 +749,8 @@ BlinkOverlay *blink_overlay_new(const BlinkOverlayCallbacks *callbacks,
         snooze_seconds > 0 ? snooze_seconds : BLINK_DEFAULT_SNOOZE_SECONDS;
     overlay->last_remaining_seconds = 0;
     overlay->last_progress = 1.0;
+    snprintf(overlay->cue_text, sizeof(overlay->cue_text), "%s",
+             blink_timer_break_prompt(false, 0));
 
     overlay->windows = g_ptr_array_new();
     overlay->display = gdk_display_get_default();
@@ -829,6 +836,28 @@ void blink_overlay_set_strict_mode(BlinkOverlay *overlay, bool strict_mode) {
         OverlayWindow *ow = g_ptr_array_index(overlay->windows, i);
         if (ow != NULL && ow->skip_btn != NULL) {
             gtk_widget_set_visible(ow->skip_btn, !strict_mode);
+        }
+    }
+}
+
+void blink_overlay_set_cue_text(BlinkOverlay *overlay, const char *cue_text) {
+    if (overlay == NULL) {
+        return;
+    }
+
+    const char *text = (cue_text != NULL && cue_text[0] != '\0')
+                           ? cue_text
+                           : blink_timer_break_prompt(false, 0);
+    snprintf(overlay->cue_text, sizeof(overlay->cue_text), "%s", text);
+
+    if (overlay->windows == NULL) {
+        return;
+    }
+
+    for (guint i = 0; i < overlay->windows->len; i++) {
+        OverlayWindow *ow = g_ptr_array_index(overlay->windows, i);
+        if (ow != NULL && ow->cue_label != NULL) {
+            gtk_label_set_text(GTK_LABEL(ow->cue_label), overlay->cue_text);
         }
     }
 }

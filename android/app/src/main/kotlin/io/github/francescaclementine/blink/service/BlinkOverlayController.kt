@@ -56,7 +56,11 @@ class BlinkOverlayController(
     val isShowing: Boolean
         get() = rootView != null
 
-    fun show(config: BlinkConfig, remainingMs: Long) {
+    fun show(
+        config: BlinkConfig,
+        remainingMs: Long,
+        cueText: String = BlinkTimer.BREAK_PROMPTS.first(),
+    ) {
         if (!Settings.canDrawOverlays(context)) return
         dismiss()
 
@@ -143,7 +147,7 @@ class BlinkOverlayController(
         column.addView(ringContainer, LinearLayout.LayoutParams(ringSize, ringSize))
 
         val cueView = TextView(context).apply {
-            text = "Look far away and blink."
+            text = cueText
             setTextColor(Color.parseColor("#9AA5B4"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             gravity = Gravity.CENTER

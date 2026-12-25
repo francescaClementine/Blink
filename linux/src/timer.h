@@ -141,5 +141,7 @@ int64_t blink_timer_total_ms(const BlinkTimer *timer);
 int64_t blink_timer_next_wakeup_ms(const BlinkTimer *timer, int64_t now_ms);
 
 void blink_timer_format_remaining(int64_t seconds, char *buf, size_t buf_size);
+size_t blink_timer_break_prompt_count(void);
+const char *blink_timer_break_prompt(bool rotating, uint64_t break_index);
 
 #endif /* BLINK_TIMER_H */

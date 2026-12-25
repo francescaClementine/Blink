@@ -33,6 +33,7 @@ static void assert_defaults(const BlinkConfig *cfg) {
     CHECK(!cfg->sound_enabled);
     CHECK(!cfg->strict_mode);
     CHECK(!cfg->stretch_reminder_enabled);
+    CHECK(cfg->rotating_prompts);
     CHECK(!cfg->start_on_login);
 }
 
@@ -64,6 +65,7 @@ static void test_save_and_load_roundtrip(const char *tmp_dir) {
         .sound_enabled = true,
         .strict_mode = true,
         .stretch_reminder_enabled = true,
+        .rotating_prompts = false,
         .start_on_login = true,
     };
 
@@ -79,6 +81,7 @@ static void test_save_and_load_roundtrip(const char *tmp_dir) {
     CHECK(loaded.sound_enabled);
     CHECK(loaded.strict_mode);
     CHECK(loaded.stretch_reminder_enabled);
+    CHECK(!loaded.rotating_prompts);
     CHECK(loaded.start_on_login);
 
     /* Save sanitizes out-of-range values before writing. */
@@ -150,6 +153,7 @@ static void test_missing_and_broken_configs(const char *tmp_dir) {
                               "idle_pause_seconds=240\n"
                               "idle_reset_seconds=120\n"
                               "sound_enabled=maybe\n"
+                              "rotating_prompts=notabool\n"
                               "strict_mode=true\n";
     CHECK(g_file_set_contents(partial, partial_ini, -1, NULL));
     CHECK(blink_config_load(&cfg, partial));
@@ -159,6 +163,7 @@ static void test_missing_and_broken_configs(const char *tmp_dir) {
     CHECK(cfg.idle_pause_seconds == 240);
     CHECK(cfg.idle_reset_seconds == 300);
     CHECK(!cfg.sound_enabled);
+    CHECK(cfg.rotating_prompts);
     CHECK(cfg.strict_mode);
     CHECK(!cfg.start_on_login);
     g_unlink(partial);

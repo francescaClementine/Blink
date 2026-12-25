@@ -80,6 +80,7 @@ class BreakActivity : ComponentActivity() {
                         snapshot.config.workSeconds,
                         snapshot.config.breakSeconds,
                     ),
+                    cueText = snapshot.breakPrompt,
                     remainingSeconds = snapshot.remainingSeconds,
                     progress = snapshot.progress,
                     snoozeSeconds = snapshot.config.snoozeSeconds,
@@ -95,6 +96,7 @@ class BreakActivity : ComponentActivity() {
 @Composable
 private fun BreakFullScreenContent(
     ruleText: String,
+    cueText: String,
     remainingSeconds: Long,
     progress: Float,
     snoozeSeconds: Int,
@@ -181,9 +183,10 @@ private fun BreakFullScreenContent(
             Spacer(Modifier.height(28.dp))
 
             Text(
-                text = "Look far away and blink.",
+                text = cueText,
                 color = BlinkTextMuted,
                 fontSize = 17.sp,
+                textAlign = TextAlign.Center,
             )
 
             Spacer(Modifier.weight(1f))

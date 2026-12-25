@@ -22,6 +22,7 @@ typedef struct {
     bool sound_enabled;
     bool strict_mode;
     bool stretch_reminder_enabled;
+    bool rotating_prompts;
     bool start_on_login;
 } BlinkConfig;
 

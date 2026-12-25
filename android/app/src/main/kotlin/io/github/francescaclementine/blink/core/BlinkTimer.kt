@@ -308,5 +308,22 @@ class BlinkTimer(
 
         fun formatRuleText(workSeconds: Int, breakSeconds: Int): String =
             "20-20-20: Every ${formatDurationWords(workSeconds)}, look at something 20 feet (6 m) away for ${formatDurationWords(breakSeconds)}."
+
+        val BREAK_PROMPTS: List<String> = listOf(
+            "Look far away and blink.",
+            "Blink slowly a few times.",
+            "Relax your shoulders and unclench your jaw.",
+            "Soften your gaze on a distant object.",
+            "Rest your eyes closed for a moment.",
+            "Check your posture and drop your shoulders.",
+        )
+
+        fun breakPrompt(rotating: Boolean, breakIndex: Int): String {
+            if (!rotating || BREAK_PROMPTS.isEmpty()) {
+                return BREAK_PROMPTS.first()
+            }
+            val idx = ((breakIndex % BREAK_PROMPTS.size) + BREAK_PROMPTS.size) % BREAK_PROMPTS.size
+            return BREAK_PROMPTS[idx]
+        }
     }
 }
