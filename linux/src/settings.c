@@ -12,6 +12,7 @@ struct BlinkSettings {
     GtkWidget *sound_switch;
     GtkWidget *strict_switch;
     GtkWidget *stretch_switch;
+    GtkWidget *rotating_prompts_switch;
     GtkWidget *autostart_switch;
     BlinkConfig draft;
     BlinkSettingsCallbacks callbacks;
@@ -81,6 +82,7 @@ static void on_window_destroy(GtkWidget *widget, gpointer user_data) {
     settings->sound_switch = NULL;
     settings->strict_switch = NULL;
     settings->stretch_switch = NULL;
+    settings->rotating_prompts_switch = NULL;
     settings->autostart_switch = NULL;
 }
 
@@ -130,6 +132,9 @@ static void on_save_clicked(GtkButton *button, gpointer user_data) {
         gtk_switch_get_active(GTK_SWITCH(settings->strict_switch)) != FALSE;
     saved.stretch_reminder_enabled =
         gtk_switch_get_active(GTK_SWITCH(settings->stretch_switch)) != FALSE;
+    saved.rotating_prompts =
+        gtk_switch_get_active(GTK_SWITCH(settings->rotating_prompts_switch)) !=
+        FALSE;
     saved.start_on_login =
         gtk_switch_get_active(GTK_SWITCH(settings->autostart_switch)) != FALSE;
     blink_config_sanitize(&saved);
@@ -252,8 +257,11 @@ void blink_settings_show(BlinkSettings *settings, const BlinkConfig *current) {
         add_switch_row(GTK_GRID(prefs_grid), 2,
                        "Remind to stretch every 60 min",
                        settings->draft.stretch_reminder_enabled);
+    settings->rotating_prompts_switch =
+        add_switch_row(GTK_GRID(prefs_grid), 3, "Rotate break prompts",
+                       settings->draft.rotating_prompts);
     settings->autostart_switch =
-        add_switch_row(GTK_GRID(prefs_grid), 3, "Start on login",
+        add_switch_row(GTK_GRID(prefs_grid), 4, "Start on login",
                        settings->draft.start_on_login);
 
     gtk_box_pack_start(GTK_BOX(root), prefs_card, FALSE, FALSE, 0);

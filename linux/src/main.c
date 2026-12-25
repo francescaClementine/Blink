@@ -39,6 +39,7 @@ typedef struct {
     bool has_active_sample;
     bool stats_dirty;
     bool sleep_tracking;
+    uint64_t break_prompt_index;
     int64_t last_idle_ms;
     bool initialized;
     bool holding;
@@ -242,6 +243,13 @@ static void handle_timer_event(BlinkApp *app,
         app->has_active_sample = false;
         close_warning_notification(app);
         play_break_sound(app);
+        blink_overlay_set_cue_text(
+            app->overlay,
+            blink_timer_break_prompt(app->config.rotating_prompts,
+                                     app->break_prompt_index));
+        if (app->config.rotating_prompts) {
+            app->break_prompt_index++;
+        }
         blink_overlay_set_cycle_timing(app->overlay, app->timer.deadline_ms,
                                        blink_timer_total_ms(&app->timer));
         blink_overlay_show(app->overlay,

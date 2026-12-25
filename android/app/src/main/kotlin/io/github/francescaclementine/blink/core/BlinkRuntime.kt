@@ -12,6 +12,7 @@ data class BlinkSnapshot(
     val remainingSeconds: Long = BlinkConfig.DEFAULT_WORK_SECONDS.toLong(),
     val progress: Float = 1f,
     val timedPauseRemainingSeconds: Long = 0L,
+    val breakPrompt: String = BlinkTimer.BREAK_PROMPTS.first(),
     val config: BlinkConfig = BlinkConfig(),
     val todayStats: DailyStats = DailyStats(LocalDate.now()),
     val weekStats: List<DailyStats> = emptyList(),
@@ -48,6 +49,7 @@ object BlinkRuntime {
         config: BlinkConfig,
         stats: BlinkStatsModel,
         nowMs: Long = SystemClock.elapsedRealtime(),
+        breakPrompt: String = _state.value.breakPrompt,
     ) {
         val today = LocalDate.now()
         _state.value = BlinkSnapshot(
@@ -55,6 +57,7 @@ object BlinkRuntime {
             remainingSeconds = timer.remainingSeconds(nowMs),
             progress = timer.progress(nowMs),
             timedPauseRemainingSeconds = timer.timedPauseRemainingSeconds(nowMs),
+            breakPrompt = breakPrompt,
             config = config,
             todayStats = stats.forDate(today),
             weekStats = stats.lastDays(today, 7),

@@ -83,4 +83,16 @@ class BlinkTimerTest {
         val res = timer.tick(7000L + 3_600_000L)
         assertTrue(res.events.contains(BlinkEvent.STRETCH_REMINDER))
     }
+
+    @Test
+    fun breakPromptsRotateAndFallbackWhenDisabled() {
+        val prompts = BlinkTimer.BREAK_PROMPTS
+        assertTrue(prompts.size >= 2)
+        assertEquals("Look far away and blink.", prompts.first())
+
+        for (i in 0..prompts.size * 2) {
+            assertEquals("Look far away and blink.", BlinkTimer.breakPrompt(rotating = false, breakIndex = i))
+            assertEquals(prompts[i % prompts.size], BlinkTimer.breakPrompt(rotating = true, breakIndex = i))
+        }
+    }
 }

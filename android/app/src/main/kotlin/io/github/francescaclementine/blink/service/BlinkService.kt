@@ -47,6 +47,8 @@ class BlinkService : Service() {
 
     private var lastStatsSaveMs = 0L
     private var receiverRegistered = false
+    private var breakPromptIndex = 0
+    private var currentBreakPrompt = BlinkTimer.BREAK_PROMPTS.first()
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -174,6 +176,7 @@ class BlinkService : Service() {
             ACTION_BREAK_NOW -> {
                 dismissWarningNotification()
                 timer.breakNow(now)
+                advanceBreakPrompt()
                 enterForeground(buildStatusNotification(now))
                 presentBreak(now)
                 publishAndNotify(now)
@@ -252,6 +255,7 @@ class BlinkService : Service() {
                 BlinkEvent.WARN_PRE_BREAK -> postWarningNotification()
                 BlinkEvent.START_BREAK -> {
                     dismissWarningNotification()
+                    advanceBreakPrompt()
                     presentBreak(now)
                 }
                 BlinkEvent.BREAK_COMPLETED -> {
@@ -291,12 +295,19 @@ class BlinkService : Service() {
         handler.postDelayed(tickRunnable, delayMs)
     }
 
+    private fun advanceBreakPrompt() {
+        currentBreakPrompt = BlinkTimer.breakPrompt(config.rotatingPrompts, breakPromptIndex)
+        if (config.rotatingPrompts) {
+            breakPromptIndex++
+        }
+    }
+
     private fun presentBreak(now: Long) {
         playChimeIfEnabled()
         val remMs = timer.remainingMs(now)
         val useOverlay = config.breakMode == BreakMode.OVERLAY && Settings.canDrawOverlays(this)
         if (useOverlay) {
-            overlay.show(config, remMs)
+            overlay.show(config, remMs, currentBreakPrompt)
         } else {
             postBreakNotification()
         }
@@ -324,7 +335,7 @@ class BlinkService : Service() {
     }
 
     private fun publishAndNotify(now: Long) {
-        BlinkRuntime.publish(timer, config, stats, now)
+        BlinkRuntime.publish(timer, config, stats, now, currentBreakPrompt)
         if (timer.phase != BlinkPhase.STOPPED) {
             runCatching { nm.notify(NOTIF_STATUS_ID, buildStatusNotification(now)) }
         }

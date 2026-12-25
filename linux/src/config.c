@@ -70,6 +70,7 @@ void blink_config_set_defaults(BlinkConfig *cfg) {
     cfg->sound_enabled = false;
     cfg->strict_mode = false;
     cfg->stretch_reminder_enabled = false;
+    cfg->rotating_prompts = true;
     cfg->start_on_login = false;
 }
 
@@ -154,6 +155,7 @@ bool blink_config_load(BlinkConfig *cfg, const char *path) {
     cfg->strict_mode = read_bool_safe(kf, "strict_mode", false);
     cfg->stretch_reminder_enabled =
         read_bool_safe(kf, "stretch_reminder_enabled", false);
+    cfg->rotating_prompts = read_bool_safe(kf, "rotating_prompts", true);
     cfg->start_on_login = read_bool_safe(kf, "start_on_login", false);
 
     blink_config_sanitize(cfg);
@@ -204,6 +206,8 @@ bool blink_config_save(const BlinkConfig *cfg, const char *path) {
                            clean.strict_mode);
     g_key_file_set_boolean(kf, BLINK_CONFIG_GROUP, "stretch_reminder_enabled",
                            clean.stretch_reminder_enabled);
+    g_key_file_set_boolean(kf, BLINK_CONFIG_GROUP, "rotating_prompts",
+                           clean.rotating_prompts);
     g_key_file_set_boolean(kf, BLINK_CONFIG_GROUP, "start_on_login",
                            clean.start_on_login);
 

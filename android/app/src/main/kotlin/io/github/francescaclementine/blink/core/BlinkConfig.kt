@@ -16,6 +16,7 @@ data class BlinkConfig(
     val soundEnabled: Boolean = false,
     val strictMode: Boolean = false,
     val stretchReminderEnabled: Boolean = false,
+    val rotatingPrompts: Boolean = true,
     val startOnBoot: Boolean = false,
 ) {
     fun sanitized(): BlinkConfig = copy(
@@ -57,6 +58,7 @@ class BlinkConfigStore(context: Context) {
             soundEnabled = prefs.getBoolean(KEY_SOUND_ENABLED, false),
             strictMode = prefs.getBoolean(KEY_STRICT_MODE, false),
             stretchReminderEnabled = prefs.getBoolean(KEY_STRETCH_ENABLED, false),
+            rotatingPrompts = prefs.getBoolean(KEY_ROTATING_PROMPTS, true),
             startOnBoot = prefs.getBoolean(KEY_START_ON_BOOT, false),
         ).sanitized()
     }
@@ -72,6 +74,7 @@ class BlinkConfigStore(context: Context) {
             .putBoolean(KEY_SOUND_ENABLED, clean.soundEnabled)
             .putBoolean(KEY_STRICT_MODE, clean.strictMode)
             .putBoolean(KEY_STRETCH_ENABLED, clean.stretchReminderEnabled)
+            .putBoolean(KEY_ROTATING_PROMPTS, clean.rotatingPrompts)
             .putBoolean(KEY_START_ON_BOOT, clean.startOnBoot)
             .apply()
         return clean
@@ -87,6 +90,7 @@ class BlinkConfigStore(context: Context) {
         const val KEY_SOUND_ENABLED = "sound_enabled"
         const val KEY_STRICT_MODE = "strict_mode"
         const val KEY_STRETCH_ENABLED = "stretch_reminder_enabled"
+        const val KEY_ROTATING_PROMPTS = "rotatingPrompts"
         const val KEY_START_ON_BOOT = "start_on_boot"
     }
 }

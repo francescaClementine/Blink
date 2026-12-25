@@ -697,6 +697,7 @@ private fun SettingsScreen(
     var soundEnabled by remember(currentConfig) { mutableStateOf(currentConfig.soundEnabled) }
     var strictMode by remember(currentConfig) { mutableStateOf(currentConfig.strictMode) }
     var stretchEnabled by remember(currentConfig) { mutableStateOf(currentConfig.stretchReminderEnabled) }
+    var rotatingPrompts by remember(currentConfig) { mutableStateOf(currentConfig.rotatingPrompts) }
     var startOnBoot by remember(currentConfig) { mutableStateOf(currentConfig.startOnBoot) }
     var savedBanner by remember { mutableStateOf(false) }
 
@@ -822,6 +823,8 @@ private fun SettingsScreen(
                 HorizontalDivider(color = BlinkBorder)
                 SwitchRow("60-min stretch reminder", stretchEnabled) { stretchEnabled = it }
                 HorizontalDivider(color = BlinkBorder)
+                SwitchRow("Rotate break prompts", rotatingPrompts) { rotatingPrompts = it }
+                HorizontalDivider(color = BlinkBorder)
                 SwitchRow("Start automatically on boot", startOnBoot) { startOnBoot = it }
             }
         }
@@ -838,6 +841,7 @@ private fun SettingsScreen(
                         soundEnabled = soundEnabled,
                         strictMode = strictMode,
                         stretchReminderEnabled = stretchEnabled,
+                        rotatingPrompts = rotatingPrompts,
                         startOnBoot = startOnBoot,
                     ),
                 )
