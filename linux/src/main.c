@@ -1,5 +1,6 @@
 #include "activity.h"
 #include "config.h"
+#include "display_backend.h"
 #include "overlay.h"
 #include "settings.h"
 #include "stats.h"
@@ -724,6 +725,16 @@ static void on_activate(GApplication *gapp, gpointer user_data) {
     blink_timer_set_stretch_enabled(&app->timer,
                                     app->config.stretch_reminder_enabled);
 
+    BlinkDisplayBackend backend = blink_display_backend_current();
+    g_message("display backend: %s; layer shell: %s",
+              blink_display_backend_name(backend),
+              blink_wayland_layer_shell_supported() ? "available"
+                                                    : "unavailable");
+    if (backend == BLINK_DISPLAY_BACKEND_WAYLAND &&
+        !blink_wayland_layer_shell_supported()) {
+        g_warning("Wayland compositor does not provide layer shell; "
+                  "using regular fullscreen windows");
+    }
     app->activity = blink_activity_new();
     if (app->activity == NULL) {
         g_printerr("blink: failed to initialize activity monitor\n");

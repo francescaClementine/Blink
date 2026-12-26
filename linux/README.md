@@ -35,6 +35,10 @@ sudo meson install -C build
 
 See the root [README.md](../README.md) for prebuilt downloads (`.pkg.tar.zst`, `.AppImage`, `.flatpak`, `.snap`, `.tar.gz`), CLI flags, and benchmarks.
 
+## Wayland
+
+Wayland sessions use optional layer shell support when the compositor provides it, with a regular fullscreen fallback otherwise. See [WAYLAND.md](WAYLAND.md) for compositor behavior, build options, known limits, and manual testing.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

@@ -19,6 +19,12 @@ appindicator_dep = dependency('ayatana-appindicator3-0.1')
 x11_dep = dependency('x11')
 xscrnsaver_dep = dependency('xscrnsaver')
 canberra_dep = dependency('libcanberra')
+wayland_dep = dependency('gtk-layer-shell-0', required: get_option('wayland'))
+wayland_args = []
+if wayland_dep.found()
+  wayland_args += '-DHAVE_GTK_LAYER_SHELL=1'
+endif
+add_project_arguments(wayland_args, language: 'c')
 
 blink_timer_lib = static_library(
   'blink_timer',
@@ -66,6 +72,15 @@ test_stats = executable(
 )
 test('stats', test_stats)
 
+test_display_backend = executable(
+  'test_display_backend',
+  files('tests/test_display_backend.c', 'src/display_backend.c'),
+  include_directories: include_directories('src'),
+  dependencies: [gtk_dep, wayland_dep],
+  c_args: wayland_args,
+)
+test('display_backend', test_display_backend)
+
 gnome = import('gnome')
 
 blink_resources = gnome.compile_resources(
@@ -76,7 +91,8 @@ blink_resources = gnome.compile_resources(
 
 executable(
   'blink',
-  files('src/main.c', 'src/activity.c', 'src/overlay.c', 'src/settings.c',
+  files('src/main.c', 'src/activity.c',
+  'src/display_backend.c', 'src/overlay.c', 'src/settings.c',
         'src/stats_window.c', 'src/tray.c'),
   blink_resources,
   link_with: [blink_timer_lib, blink_config_lib, blink_stats_lib],
@@ -88,6 +104,7 @@ executable(
     x11_dep,
     xscrnsaver_dep,
     canberra_dep,
+    wayland_dep,
   ],
   install: true,
 )
