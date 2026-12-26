@@ -58,7 +58,8 @@ typedef struct {
     bool warning_sent;
     bool fullscreen_active;
     bool break_deferred;
-    int64_t deadline_ms;
+    int64_t deadline_ms;   
+    int64_t phase_started_ms;
     int64_t remaining_ms;
     int64_t last_now_ms;
     int64_t last_boot_ms;
