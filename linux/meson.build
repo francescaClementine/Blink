@@ -24,6 +24,7 @@ wayland_args = []
 if wayland_dep.found()
   wayland_args += '-DHAVE_GTK_LAYER_SHELL=1'
 endif
+add_project_arguments(wayland_args, language: 'c')
 
 blink_timer_lib = static_library(
   'blink_timer',
