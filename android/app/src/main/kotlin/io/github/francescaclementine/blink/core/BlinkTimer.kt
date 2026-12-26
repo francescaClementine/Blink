@@ -162,7 +162,7 @@ class BlinkTimer(
         if (movementBreakActive) { movementBreakPending = false; eyeBreaksSinceMovement = 0; stretchAccumMs = 0L }
         phase = BlinkPhase.BREAK
         phaseDurationMs = if (movementBreakActive) 120000L else breakMs
-        deadlineMs = nowMs + breakMs
+        deadlineMs = nowMs + phaseDurationMs
         timedPauseDeadlineMs = 0L
         warnedThisCycle = true
         lastNowMs = nowMs
@@ -237,7 +237,7 @@ class BlinkTimer(
         if (movementBreakActive) { movementBreakPending = false; eyeBreaksSinceMovement = 0; stretchAccumMs = 0L }
         phase = BlinkPhase.BREAK
                     phaseDurationMs = if (movementBreakActive) 120000L else breakMs
-                    deadlineMs = nowMs + breakMs
+                    deadlineMs = nowMs + phaseDurationMs
                     warnedThisCycle = true
                     events += BlinkEvent.START_BREAK
                 } else if (
