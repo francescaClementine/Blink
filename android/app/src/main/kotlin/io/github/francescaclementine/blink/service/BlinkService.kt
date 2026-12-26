@@ -307,7 +307,7 @@ class BlinkService : Service() {
         val remMs = timer.remainingMs(now)
         val useOverlay = config.breakMode == BreakMode.OVERLAY && Settings.canDrawOverlays(this)
         if (useOverlay) {
-            overlay.show(config, remMs, currentBreakPrompt)
+            overlay.show(config, remMs, if (timer.movementBreakActive) BlinkTimer.movementCue(120000L - remMs) else currentBreakPrompt)
         } else {
             postBreakNotification()
             if (config.breakMode == BreakMode.OVERLAY) {

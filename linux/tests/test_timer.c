@@ -679,6 +679,14 @@ static void test_break_prompts(void) {
     const char *second = blink_timer_break_prompt(true, 1);
     CHECK(strcmp(second, first) != 0);
     CHECK(strcmp(blink_timer_break_prompt(true, count), first) == 0);
+    BlinkTimer timer = {0};
+    timer.movement_break_active = true;
+    timer.state = BLINK_TIMER_BREAK;
+    timer.phase_started_ms = 1000;
+    CHECK(strstr(blink_timer_movement_cue(&timer, 1000), "Neck tilt") != NULL);
+    CHECK(strstr(blink_timer_movement_cue(&timer, 31000), "Shoulder roll") != NULL);
+    CHECK(strstr(blink_timer_movement_cue(&timer, 91000), "Stand and walk") != NULL);
+    CHECK(strstr(blink_timer_movement_safety_text(), "not medical advice") != NULL);
 }
 
 int main(void) {

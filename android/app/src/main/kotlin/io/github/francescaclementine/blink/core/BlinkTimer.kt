@@ -57,6 +57,9 @@ class BlinkTimer(
     private var lastNowMs: Long = 0L
     private var warnedThisCycle: Boolean = false
     private var stretchAccumMs: Long = 0L
+    var movementBreakPending: Boolean = false
+    var movementBreakActive: Boolean = false
+    var eyeBreaksSinceMovement: Int = 0
 
     fun updateDurations(
         workSeconds: Int,
@@ -87,7 +90,7 @@ class BlinkTimer(
             }
             BlinkPhase.BREAK -> {
                 val rem = remainingMs(nowMs).coerceAtMost(breakMs)
-                phaseDurationMs = breakMs
+                phaseDurationMs = if (movementBreakActive) 120000L else breakMs
                 deadlineMs = nowMs + rem
             }
             BlinkPhase.PAUSED -> {
@@ -154,8 +157,11 @@ class BlinkTimer(
         if (phase == BlinkPhase.STOPPED) {
             lastNowMs = nowMs
         }
+        eyeBreaksSinceMovement++
+        movementBreakActive = stretchReminderEnabled && (movementBreakPending || eyeBreaksSinceMovement >= 4)
+        if (movementBreakActive) { movementBreakPending = false; eyeBreaksSinceMovement = 0; stretchAccumMs = 0L }
         phase = BlinkPhase.BREAK
-        phaseDurationMs = breakMs
+        phaseDurationMs = if (movementBreakActive) 120000L else breakMs
         deadlineMs = nowMs + breakMs
         timedPauseDeadlineMs = 0L
         warnedThisCycle = true
@@ -220,14 +226,17 @@ class BlinkTimer(
                 if (stretchReminderEnabled && dt > 0L) {
                     stretchAccumMs += dt
                     if (stretchAccumMs >= STRETCH_INTERVAL_MS) {
-                        stretchAccumMs -= STRETCH_INTERVAL_MS
+                        movementBreakPending = true            stretchAccumMs -= STRETCH_INTERVAL_MS
                         events += BlinkEvent.STRETCH_REMINDER
                     }
                 }
                 val rem = deadlineMs - nowMs
                 if (rem <= 0L) {
-                    phase = BlinkPhase.BREAK
-                    phaseDurationMs = breakMs
+                    eyeBreaksSinceMovement++
+        movementBreakActive = stretchReminderEnabled && (movementBreakPending || eyeBreaksSinceMovement >= 4)
+        if (movementBreakActive) { movementBreakPending = false; eyeBreaksSinceMovement = 0; stretchAccumMs = 0L }
+        phase = BlinkPhase.BREAK
+                    phaseDurationMs = if (movementBreakActive) 120000L else breakMs
                     deadlineMs = nowMs + breakMs
                     warnedThisCycle = true
                     events += BlinkEvent.START_BREAK
@@ -318,6 +327,14 @@ class BlinkTimer(
             "Check your posture and drop your shoulders.",
         )
 
+        const val MOVEMENT_SAFETY_TEXT = "Move gently. Stop any cue that causes pain, numbness, dizziness, or sharp discomfort. Skip movements that do not suit your body. This guidance is general information and is not medical advice."
+        val MOVEMENT_CUES = listOf(
+            "Step 1 of 4. Neck tilt. Slowly tilt your head toward one shoulder. Switch sides halfway. Keep the range small and comfortable.",
+            "Step 2 of 4. Shoulder roll. Roll both shoulders slowly in a comfortable circle. Breathe slowly and keep your neck relaxed.",
+            "Step 3 of 4. Wrist stretch. Extend one arm and gently draw the fingers back with the other hand. Switch sides halfway. Use light pressure only.",
+            "Step 4 of 4. Stand and walk. Stand if you are able. Walk at an easy pace and look far away. Sit again if you feel unsteady."
+        )
+        fun movementCue(elapsedMs: Long): String = MOVEMENT_CUES[((elapsedMs / 30000L).toInt()).coerceIn(0, 3)] + " " + MOVEMENT_SAFETY_TEXT
         fun breakPrompt(rotating: Boolean, breakIndex: Int): String {
             if (!rotating || BREAK_PROMPTS.isEmpty()) {
                 return BREAK_PROMPTS.first()

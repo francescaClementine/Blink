@@ -80,7 +80,7 @@ static int64_t duration_for_state(const BlinkTimer *timer,
                                   BlinkTimerState state) {
     switch (state) {
     case BLINK_TIMER_BREAK:
-        return timer->config.break_ms;
+        return timer->movement_break_active ? 120000 : timer->config.break_ms;
     case BLINK_TIMER_SNOOZED:
         return timer->config.snooze_ms;
     case BLINK_TIMER_WORK:
@@ -129,6 +129,21 @@ bool blink_timer_config_from_seconds(BlinkTimerConfig *out,
     return true;
 }
 
+bool blink_timer_movement_break_active(const BlinkTimer *timer) { return timer != NULL && timer->movement_break_active && timer->state == BLINK_TIMER_BREAK; }
+const char *blink_timer_movement_safety_text(void) { return "Move gently. Stop any cue that causes pain, numbness, dizziness, or sharp discomfort. Skip movements that do not suit your body. This guidance is general information and is not medical advice."; }
+const char *blink_timer_movement_cue(const BlinkTimer *timer, int64_t now_ms) {
+    static const char *const cues[] = {
+        "Step 1 of 4. Neck tilt. Slowly tilt your head toward one shoulder. Switch sides halfway. Keep the range small and comfortable.",
+        "Step 2 of 4. Shoulder roll. Roll both shoulders slowly in a comfortable circle. Breathe slowly and keep your neck relaxed.",
+        "Step 3 of 4. Wrist stretch. Extend one arm and gently draw the fingers back with the other hand. Switch sides halfway. Use light pressure only.",
+        "Step 4 of 4. Stand and walk. Stand if you are able. Walk at an easy pace and look far away. Sit again if you feel unsteady."
+    };
+    if (!blink_timer_movement_break_active(timer)) return cues[0];
+    int64_t elapsed_ms = now_ms > timer->phase_started_ms ? now_ms - timer->phase_started_ms : 0;
+    int64_t index = elapsed_ms / 30000;
+    if (index > 3) index = 3;
+    return cues[index];
+}
 bool blink_timer_init(BlinkTimer *timer,
                       const BlinkTimerConfig *config,
                       int64_t now_ms) {
@@ -249,7 +264,10 @@ BlinkTimerEvent blink_timer_tick(BlinkTimer *timer, int64_t now_ms) {
             timer->break_deferred = true;
             return BLINK_TIMER_EVENT_NONE;
         }
-        enter_state(timer, BLINK_TIMER_BREAK, timer->config.break_ms,
+        timer->eye_breaks_since_movement++;
+    timer->movement_break_active = timer->stretch_enabled && (timer->movement_break_pending || timer->eye_breaks_since_movement >= 4);
+    if (timer->movement_break_active) { timer->movement_break_pending = false; timer->eye_breaks_since_movement = 0; timer->stretch_active_ms = 0; }
+    enter_state(timer, BLINK_TIMER_BREAK, timer->movement_break_active ? 120000 : timer->config.break_ms,
                     effective_now);
         return BLINK_TIMER_EVENT_BREAK_STARTED;
     case BLINK_TIMER_BREAK:
@@ -325,7 +343,10 @@ BlinkTimerEvent blink_timer_set_fullscreen(BlinkTimer *timer,
     if (!fullscreen && timer->break_deferred &&
         (timer->state == BLINK_TIMER_WORK ||
          timer->state == BLINK_TIMER_SNOOZED)) {
-        enter_state(timer, BLINK_TIMER_BREAK, timer->config.break_ms,
+        timer->eye_breaks_since_movement++;
+    timer->movement_break_active = timer->stretch_enabled && (timer->movement_break_pending || timer->eye_breaks_since_movement >= 4);
+    if (timer->movement_break_active) { timer->movement_break_pending = false; timer->eye_breaks_since_movement = 0; timer->stretch_active_ms = 0; }
+    enter_state(timer, BLINK_TIMER_BREAK, timer->movement_break_active ? 120000 : timer->config.break_ms,
                     effective_now);
         return BLINK_TIMER_EVENT_BREAK_STARTED;
     }
@@ -477,7 +498,10 @@ BlinkTimerEvent blink_timer_break_now(BlinkTimer *timer, int64_t now_ms) {
     }
 
     int64_t effective_now = clamp_now(timer->last_now_ms, now_ms);
-    enter_state(timer, BLINK_TIMER_BREAK, timer->config.break_ms,
+    timer->eye_breaks_since_movement++;
+    timer->movement_break_active = timer->stretch_enabled && (timer->movement_break_pending || timer->eye_breaks_since_movement >= 4);
+    if (timer->movement_break_active) { timer->movement_break_pending = false; timer->eye_breaks_since_movement = 0; timer->stretch_active_ms = 0; }
+    enter_state(timer, BLINK_TIMER_BREAK, timer->movement_break_active ? 120000 : timer->config.break_ms,
                 effective_now);
     return BLINK_TIMER_EVENT_BREAK_STARTED;
 }
@@ -605,6 +629,7 @@ bool blink_timer_consume_stretch_reminder(BlinkTimer *timer,
 
     timer->stretch_active_ms += active_delta_ms;
     if (timer->stretch_active_ms >= timer->stretch_interval_ms) {
+        timer->movement_break_pending = true;
         timer->stretch_active_ms %= timer->stretch_interval_ms;
         return true;
     }

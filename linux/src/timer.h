@@ -70,6 +70,9 @@ typedef struct {
     int64_t stretch_interval_ms;
     int64_t stretch_active_ms;
     bool stretch_enabled;
+    bool movement_break_pending;
+    bool movement_break_active;
+    int eye_breaks_since_movement;
 } BlinkTimer;
 
 int64_t blink_timer_monotonic_ms(void);
@@ -80,6 +83,9 @@ bool blink_timer_config_from_seconds(BlinkTimerConfig *out,
                                      int64_t break_seconds,
                                      int64_t snooze_seconds);
 
+bool blink_timer_movement_break_active(const BlinkTimer *timer);
+const char *blink_timer_movement_cue(const BlinkTimer *timer, int64_t now_ms);
+const char *blink_timer_movement_safety_text(void);
 bool blink_timer_init(BlinkTimer *timer,
                       const BlinkTimerConfig *config,
                       int64_t now_ms);

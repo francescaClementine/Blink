@@ -431,6 +431,7 @@ static gboolean on_timer_tick(gpointer user_data) {
 
     if (event == BLINK_TIMER_EVENT_NONE &&
         blink_timer_state(&app->timer) == BLINK_TIMER_BREAK) {
+        if (blink_timer_movement_break_active(&app->timer)) { char movement_text[512]; snprintf(movement_text, sizeof(movement_text), "%s %s", blink_timer_movement_cue(&app->timer, now_ms), blink_timer_movement_safety_text()); blink_overlay_set_cue_text(app->overlay, movement_text); }
         blink_overlay_update(app->overlay,
                              blink_timer_remaining_seconds(&app->timer, now_ms),
                              compute_progress(&app->timer, now_ms));
