@@ -29,6 +29,7 @@ static void enter_state(BlinkTimer *timer,
     timer->remaining_ms = duration_ms;
     timer->deadline_ms = add_duration_clamped(now_ms, duration_ms);
     timer->last_now_ms = now_ms;
+    timer->phase_started_ms = now_ms;
 }
 
 static void reset_to_work_paused(BlinkTimer *timer, int64_t effective_now) {
