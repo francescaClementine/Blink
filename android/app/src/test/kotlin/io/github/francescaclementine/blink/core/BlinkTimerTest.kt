@@ -85,6 +85,14 @@ class BlinkTimerTest {
     }
 
     @Test
+    fun movementCuesAdvanceEveryThirtySeconds() {
+        assertTrue(BlinkTimer.movementCue(0L).contains("Neck tilt"))
+        assertTrue(BlinkTimer.movementCue(30000L).contains("Shoulder roll"))
+        assertTrue(BlinkTimer.movementCue(90000L).contains("Stand and walk"))
+        assertTrue(BlinkTimer.movementCue(0L).contains("not medical advice"))
+    }
+
+    @Test
     fun breakPromptsRotateAndFallbackWhenDisabled() {
         val prompts = BlinkTimer.BREAK_PROMPTS
         assertTrue(prompts.size >= 2)

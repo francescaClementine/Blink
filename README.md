@@ -148,6 +148,14 @@ Open **Blink**, pick **Notification** or **Full-screen overlay** under **Setting
 
 ---
 
+## Movement breaks
+
+When the stretch reminder is enabled, Blink can turn the break after four eye breaks or sixty minutes of active time into a two minute movement break. The overlay shows four plain text cues for thirty seconds each. The cues cover a neck tilt, shoulder rolls, a wrist stretch, and standing to walk. The existing countdown ring and break controls remain available.
+
+### Safety guidance
+
+Move gently and use a small comfortable range. Stop any cue that causes pain, numbness, dizziness, or sharp discomfort. Skip movements that do not suit your body and sit again if you feel unsteady. This guidance is general information and is not medical advice.
+
 ## Benchmarks (Linux)
 
 Release build on `Linux 6.18.68-1-MANJARO x86_64` (single `eDP-1` 1920×1080 display, active work mode, 30 s steady-state window `t=5s` → `t=35s`):
