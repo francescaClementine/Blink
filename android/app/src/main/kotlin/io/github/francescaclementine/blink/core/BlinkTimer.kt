@@ -226,7 +226,8 @@ class BlinkTimer(
                 if (stretchReminderEnabled && dt > 0L) {
                     stretchAccumMs += dt
                     if (stretchAccumMs >= STRETCH_INTERVAL_MS) {
-                        movementBreakPending = true            stretchAccumMs -= STRETCH_INTERVAL_MS
+                        movementBreakPending = true            
+                        stretchAccumMs -= STRETCH_INTERVAL_MS
                         events += BlinkEvent.STRETCH_REMINDER
                     }
                 }
