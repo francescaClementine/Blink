@@ -1,4 +1,5 @@
 #include "overlay.h"
+#include "display_backend.h"
 
 #include "timer.h"
 
@@ -30,6 +31,7 @@ typedef struct {
     int monitor_index;
     bool is_primary;
     bool placement_applied;
+    bool layer_shell;
 } OverlayWindow;
 
 struct BlinkOverlay {
@@ -61,6 +63,7 @@ struct BlinkOverlay {
     char cue_text[128];
     GtkWidget *warning_window;
     GtkWidget *warning_label;
+    bool warning_layer_shell;
 };
 
 static double clamp_progress(double progress) {
@@ -320,6 +323,13 @@ static gboolean on_overlay_map_event(GtkWidget *widget,
                                      gpointer user_data) {
     (void)event;
     OverlayWindow *ow = user_data;
+    if (ow != NULL && ow->layer_shell) {
+        if (ow->is_primary) {
+            gtk_window_present_with_time(GTK_WINDOW(widget),
+                                         GDK_CURRENT_TIME);
+        }
+        return FALSE;
+    }
     if (ow == NULL || ow->placement_applied) {
         return FALSE;
     }
@@ -389,6 +399,12 @@ static OverlayWindow *create_overlay_window(BlinkOverlay *overlay,
     }
 
     GtkWidget *win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    GdkMonitor *monitor = NULL;
+    if (monitor_index >= 0 && overlay->display != NULL) {
+        monitor = gdk_display_get_monitor(overlay->display, monitor_index);
+    }
+    ow->layer_shell =
+        blink_wayland_prepare_overlay_window(GTK_WINDOW(win), monitor);
     gtk_window_set_title(GTK_WINDOW(win), "Blink");
     gtk_window_set_decorated(GTK_WINDOW(win), FALSE);
     gtk_window_set_skip_taskbar_hint(GTK_WINDOW(win), TRUE);
@@ -645,7 +661,9 @@ static void build_windows(BlinkOverlay *overlay) {
         OverlayWindow *ow = create_overlay_window(overlay, screen, -1, NULL,
                                                   true);
         if (ow != NULL) {
-            gtk_window_fullscreen(GTK_WINDOW(ow->window));
+            if (!ow->layer_shell) {
+                gtk_window_fullscreen(GTK_WINDOW(ow->window));
+            }
             gtk_widget_show_all(ow->window);
             g_ptr_array_add(overlay->windows, ow);
         }
@@ -673,11 +691,13 @@ static void build_windows(BlinkOverlay *overlay) {
             continue;
         }
 
-        gtk_window_move(GTK_WINDOW(ow->window), geom.x, geom.y);
+        if (!ow->layer_shell) {
+            gtk_window_move(GTK_WINDOW(ow->window), geom.x, geom.y);
         gtk_window_set_default_size(GTK_WINDOW(ow->window), geom.width,
                                     geom.height);
         gtk_window_resize(GTK_WINDOW(ow->window), geom.width, geom.height);
-        gtk_window_fullscreen_on_monitor(GTK_WINDOW(ow->window), screen, i);
+            gtk_window_fullscreen_on_monitor(GTK_WINDOW(ow->window), screen, i);
+        }
         gtk_widget_show_all(ow->window);
         g_ptr_array_add(overlay->windows, ow);
         created++;
@@ -687,7 +707,9 @@ static void build_windows(BlinkOverlay *overlay) {
         OverlayWindow *ow =
             create_overlay_window(overlay, screen, -1, NULL, true);
         if (ow != NULL) {
-            gtk_window_fullscreen(GTK_WINDOW(ow->window));
+            if (!ow->layer_shell) {
+                gtk_window_fullscreen(GTK_WINDOW(ow->window));
+            }
             gtk_widget_show_all(ow->window);
             g_ptr_array_add(overlay->windows, ow);
         }
@@ -970,6 +992,9 @@ bool blink_overlay_is_visible(const BlinkOverlay *overlay) {
 }
 
 static void position_warning_window(GtkWidget *win) {
+    if (blink_wayland_layer_shell_supported()) {
+        return;
+    }
     GdkDisplay *display = gdk_display_get_default();
     if (display == NULL) {
         return;
@@ -1041,6 +1066,16 @@ void blink_overlay_show_warning(BlinkOverlay *overlay,
 
     GtkWidget *win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(win), "Blink Warning");
+    GdkDisplay *display = gdk_display_get_default();
+    GdkMonitor *monitor = NULL;
+    if (display != NULL) {
+        monitor = gdk_display_get_primary_monitor(display);
+        if (monitor == NULL && gdk_display_get_n_monitors(display) > 0) {
+            monitor = gdk_display_get_monitor(display, 0);
+        }
+    }
+    overlay->warning_layer_shell =
+        blink_wayland_prepare_warning_window(GTK_WINDOW(win), monitor);
     gtk_window_set_decorated(GTK_WINDOW(win), FALSE);
     gtk_window_set_skip_taskbar_hint(GTK_WINDOW(win), TRUE);
     gtk_window_set_skip_pager_hint(GTK_WINDOW(win), TRUE);
@@ -1109,6 +1144,7 @@ void blink_overlay_hide_warning(BlinkOverlay *overlay) {
     gtk_widget_destroy(overlay->warning_window);
     overlay->warning_window = NULL;
     overlay->warning_label = NULL;
+    overlay->warning_layer_shell = false;
 }
 
 bool blink_overlay_is_warning_visible(const BlinkOverlay *overlay) {
