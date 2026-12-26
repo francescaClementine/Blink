@@ -1,4 +1,5 @@
 #include "activity.h"
+#include "display_backend.h"
 
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
@@ -31,6 +32,10 @@ BlinkActivity *blink_activity_new(void) {
         return NULL;
     }
 
+    /* XWayland would only report X11 clients, so idle and fullscreen
+     * detection stay unavailable on Wayland instead of guessing. */
+    if (blink_display_backend_current() == BLINK_DISPLAY_BACKEND_WAYLAND)
+        return activity;
     activity->display = XOpenDisplay(NULL);
     if (activity->display == NULL) {
         return activity;
