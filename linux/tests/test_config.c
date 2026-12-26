@@ -221,6 +221,32 @@ static void test_autostart(const char *tmp_dir) {
     g_free(desktop);
 }
 
+static void test_background_portal_options(void) {
+    GVariant *options = blink_background_portal_options(true, "blink_test");
+    const char *token = NULL;
+    const char *reason = NULL;
+    gboolean autostart = FALSE;
+    gboolean dbus_activatable = TRUE;
+    CHECK(g_variant_lookup(options, "handle_token", "&s", &token));
+    CHECK(strcmp(token, "blink_test") == 0);
+    CHECK(g_variant_lookup(options, "reason", "&s", &reason));
+    CHECK(reason != NULL && reason[0] != '\0');
+    CHECK(g_variant_lookup(options, "autostart", "b", &autostart));
+    CHECK(autostart);
+    CHECK(g_variant_lookup(options, "dbus-activatable", "b", &dbus_activatable));
+    CHECK(!dbus_activatable);
+    g_variant_unref(options);
+
+    options = blink_background_portal_options(false, "blink_test");
+    CHECK(g_variant_lookup(options, "autostart", "b", &autostart));
+    CHECK(!autostart);
+    g_variant_unref(options);
+
+    CHECK(g_setenv("FLATPAK_ID", "io.github.francescaclementine.blink", TRUE));
+    CHECK(blink_running_in_flatpak());
+    g_unsetenv("FLATPAK_ID");
+}
+
 int main(void) {
     char *tmp_dir = g_dir_make_tmp("blink-config-test-XXXXXX", NULL);
     CHECK(tmp_dir != NULL);
@@ -229,6 +255,7 @@ int main(void) {
     test_save_and_load_roundtrip(tmp_dir);
     test_missing_and_broken_configs(tmp_dir);
     test_autostart(tmp_dir);
+    test_background_portal_options();
 
     g_rmdir(tmp_dir);
     g_free(tmp_dir);

@@ -30,7 +30,7 @@ blink_config_lib = static_library(
   'blink_config',
   files('src/config.c'),
   include_directories: include_directories('src'),
-  dependencies: [glib_dep],
+  dependencies: [gio_dep],
 )
 
 blink_stats_lib = static_library(

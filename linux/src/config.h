@@ -1,6 +1,7 @@
 #ifndef BLINK_CONFIG_H
 #define BLINK_CONFIG_H
 
+#include <glib.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -33,6 +34,8 @@ bool blink_config_load(BlinkConfig *cfg, const char *path);
 bool blink_config_save(const BlinkConfig *cfg, const char *path);
 
 char *blink_autostart_desktop_path(void);
+bool blink_running_in_flatpak(void);
+GVariant *blink_background_portal_options(bool enabled, const char *handle_token);
 bool blink_autostart_set_enabled(bool enabled,
                                  const char *exec_path,
                                  const char *desktop_path);

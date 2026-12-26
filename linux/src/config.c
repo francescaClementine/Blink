@@ -3,7 +3,7 @@
 #include "timer.h"
 
 #include <errno.h>
-#include <glib.h>
+#include <gio/gio.h>
 #include <glib/gstdio.h>
 #include <string.h>
 
@@ -259,9 +259,146 @@ char *blink_autostart_desktop_path(void) {
                             "io.github.francescaclementine.blink.desktop", NULL);
 }
 
+bool blink_running_in_flatpak(void)
+{
+    const char *flatpak_id = g_getenv("FLATPAK_ID");
+    return (flatpak_id != NULL && flatpak_id[0] != '\0') ||
+           g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS);
+}
+
+GVariant *blink_background_portal_options(bool enabled, const char *handle_token)
+{
+    GVariantBuilder builder;
+    g_variant_builder_init(&builder, G_VARIANT_TYPE("a{sv}"));
+    g_variant_builder_add(&builder, "{sv}", "handle_token",
+                          g_variant_new_string(handle_token));
+    g_variant_builder_add(&builder, "{sv}", "reason",
+                          g_variant_new_string("Start Blink when you log in so eye break reminders run automatically."));
+    g_variant_builder_add(&builder, "{sv}", "autostart",
+                          g_variant_new_boolean(enabled));
+    g_variant_builder_add(&builder, "{sv}", "dbus-activatable",
+                          g_variant_new_boolean(FALSE));
+    return g_variant_builder_end(&builder);
+}
+
+typedef struct {
+    GDBusConnection *connection;
+    guint subscription_id;
+    gint ref_count;
+    bool enabled;
+    bool response_seen;
+} BackgroundPortalRequest;
+
+static void background_portal_request_finish(BackgroundPortalRequest *request,
+                                             bool unsubscribe)
+{
+    if (unsubscribe && request->subscription_id != 0) {
+        g_dbus_connection_signal_unsubscribe(request->connection,
+                                             request->subscription_id);
+        request->subscription_id = 0;
+    }
+    if (g_atomic_int_dec_and_test(&request->ref_count)) {
+        g_object_unref(request->connection);
+        g_free(request);
+    }
+}
+
+static void reconcile_start_on_login(bool actual)
+{
+    BlinkConfig cfg;
+    blink_config_load(&cfg, NULL);
+    if (cfg.start_on_login != actual) {
+        cfg.start_on_login = actual;
+        blink_config_save(&cfg, NULL);
+    }
+}
+
+static void on_background_portal_response(GDBusConnection *connection G_GNUC_UNUSED,
+                                          const char *sender_name G_GNUC_UNUSED,
+                                          const char *object_path G_GNUC_UNUSED,
+                                          const char *interface_name G_GNUC_UNUSED,
+                                          const char *signal_name G_GNUC_UNUSED,
+                                          GVariant *parameters,
+                                          gpointer user_data)
+{
+    BackgroundPortalRequest *request = user_data;
+    guint32 response = 1;
+    g_autoptr(GVariant) results = NULL;
+    gboolean autostart = FALSE;
+    g_variant_get(parameters, "(u@a{sv})", &response, &results);
+    bool has_autostart = results != NULL &&
+                         g_variant_lookup(results, "autostart", "b", &autostart);
+    bool actual = has_autostart ? (bool)autostart : !request->enabled;
+    request->response_seen = true;
+    if (response != 0 || actual != request->enabled) {
+        g_warning("blink: Background portal did not %s autostart",
+                  request->enabled ? "enable" : "disable");
+        reconcile_start_on_login(actual);
+    }
+    background_portal_request_finish(request, true);
+}
+
+static void on_background_portal_call(GObject *source,
+                                      GAsyncResult *result,
+                                      gpointer user_data)
+{
+    BackgroundPortalRequest *request = user_data;
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GVariant) reply =
+        g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
+    if (reply == NULL && !request->response_seen) {
+        g_warning("blink: Background portal request failed: %s", error->message);
+        reconcile_start_on_login(!request->enabled);
+        background_portal_request_finish(request, true);
+        return;
+    }
+    background_portal_request_finish(request, false);
+}
+
+static bool blink_autostart_set_enabled_portal(bool enabled)
+{
+    g_autoptr(GError) error = NULL;
+    GDBusConnection *connection = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, &error);
+    if (connection == NULL) {
+        g_warning("blink: could not connect to the session bus: %s", error->message);
+        return false;
+    }
+    const char *unique_name = g_dbus_connection_get_unique_name(connection);
+    if (unique_name == NULL || unique_name[0] != ':') {
+        g_warning("blink: session bus connection has no unique name");
+        g_object_unref(connection);
+        return false;
+    }
+    g_autofree char *sender = g_strdup(unique_name + 1);
+    g_strdelimit(sender, ".", '_');
+    g_autofree char *token = g_strdup_printf("blink_%u", g_random_int());
+    g_autofree char *request_path = g_strdup_printf(
+        "/org/freedesktop/portal/desktop/request/%s/%s", sender, token);
+    BackgroundPortalRequest *request = g_new0(BackgroundPortalRequest, 1);
+    request->connection = connection;
+    request->enabled = enabled;
+    request->ref_count = 2;
+    request->subscription_id = g_dbus_connection_signal_subscribe(
+        connection, "org.freedesktop.portal.Desktop",
+        "org.freedesktop.portal.Request", "Response", request_path, NULL,
+        G_DBUS_SIGNAL_FLAGS_NONE, on_background_portal_response, request, NULL);
+    g_dbus_connection_call(
+        connection, "org.freedesktop.portal.Desktop",
+        "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Background",
+        "RequestBackground",
+        g_variant_new("(s@a{sv})", "",
+                      blink_background_portal_options(enabled, token)),
+        G_VARIANT_TYPE("(o)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+        on_background_portal_call, request);
+    return true;
+}
+
 bool blink_autostart_set_enabled(bool enabled,
                                  const char *exec_path,
                                  const char *desktop_path) {
+    if (desktop_path == NULL && blink_running_in_flatpak()) {
+        return blink_autostart_set_enabled_portal(enabled);
+    }
     char *owned_path = NULL;
     const char *target_path = desktop_path;
     if (target_path == NULL) {

@@ -69,7 +69,7 @@ Every tagged release on **[GitHub Releases](https://github.com/francescaClementi
 | **Android 8.0+** (`Blink-vX.Y.Z-android.apk`) | `adb install -r Blink-*-android.apk` *(or open the APK on your phone)* |
 
 > **Notes**
-> - **Flatpak** pulls `org.gnome.Platform//50` from Flathub and omits system-bus `login1` access (`CLOCK_BOOTTIME` handles suspend resets inside the sandbox).
+> - **Flatpak** pulls `org.gnome.Platform//50` from Flathub and omits system-bus `login1` access (`CLOCK_BOOTTIME` handles suspend resets inside the sandbox). **Start on login** uses the Background portal inside Flatpak.
 > - **Snap** is unsigned outside the Snap Store, so `--dangerous` is required for local installs.
 > - **AppImage** supports **Start on login** automatically via `$APPIMAGE`.
 > - **Android** release APKs are currently debug-signed so they install directly without a separate keystore setup.
