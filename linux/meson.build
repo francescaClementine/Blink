@@ -83,6 +83,13 @@ blink_stats_lib = static_library(
   dependencies: [glib_dep],
 )
 
+blink_hooks_lib = static_library(
+  'blink_hooks',
+  files('src/hooks.c'),
+  include_directories: include_directories('src'),
+  dependencies: [glib_dep],
+)
+
 test_presets = executable('test_presets', 'tests/test_presets.c',
   include_directories: include_directories('src'))
 test('presets', test_presets)
@@ -160,6 +167,15 @@ test_sound = executable(
 )
 test('sound', test_sound)
 
+test_hooks = executable(
+  'test_hooks',
+  files('tests/test_hooks.c'),
+  include_directories: include_directories('src'),
+  link_with: blink_hooks_lib,
+  dependencies: [glib_dep],
+)
+test('hooks', test_hooks)
+
 gnome = import('gnome')
 
 blink_resources = gnome.compile_resources(
@@ -177,7 +193,7 @@ executable(
   idle_notify_sources,
   blink_resources,
   c_args: idle_notify_args,
-  link_with: [blink_timer_lib, blink_cli_remote_lib, blink_config_lib, blink_stats_lib],
+  link_with: [blink_timer_lib, blink_cli_remote_lib, blink_config_lib, blink_stats_lib, blink_hooks_lib],
   dependencies: [
     glib_dep,
     gio_dep,

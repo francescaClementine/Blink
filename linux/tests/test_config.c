@@ -37,6 +37,8 @@ static void assert_defaults(const BlinkConfig *cfg) {
     CHECK(cfg->rotating_prompts);
     CHECK(!cfg->start_on_login);
     CHECK(cfg->break_note[0] == '\0');
+    CHECK(cfg->on_break_start[0] == '\0');
+    CHECK(cfg->on_break_end[0] == '\0');
 }
 
 static void test_defaults_and_null_guards(void) {
@@ -70,6 +72,8 @@ static void test_save_and_load_roundtrip(const char *tmp_dir) {
         .stretch_reminder_enabled = true,
         .rotating_prompts = false,
         .start_on_login = true,
+        .on_break_start = "playerctl pause",
+        .on_break_end = "playerctl play",
     };
 
     CHECK(blink_config_save(&saved, path));
@@ -88,6 +92,8 @@ static void test_save_and_load_roundtrip(const char *tmp_dir) {
     CHECK(loaded.stretch_reminder_enabled);
     CHECK(!loaded.rotating_prompts);
     CHECK(loaded.start_on_login);
+    CHECK(strcmp(loaded.on_break_start, "playerctl pause") == 0);
+    CHECK(strcmp(loaded.on_break_end, "playerctl play") == 0);
 
     /* Save sanitizes out-of-range values before writing. */
     BlinkConfig bad = {
@@ -219,6 +225,31 @@ static void test_missing_and_broken_configs(const char *tmp_dir) {
     g_log_remove_handler(NULL, handler_id);
 }
 
+static void test_hook_commands(const char *tmp_dir) {
+    guint handler_id = g_log_set_handler(NULL, G_LOG_LEVEL_WARNING,
+                                         ignore_warnings, NULL);
+    char *path = g_build_filename(tmp_dir, "hooks.ini", NULL);
+    const char *ini = "[blink]\n"
+                      "on_break_start=  dunstctl set-paused true  \n"
+                      "on_break_end=bad\\ncommand\n";
+    CHECK(g_file_set_contents(path, ini, -1, NULL));
+
+    BlinkConfig cfg;
+    CHECK(blink_config_load(&cfg, path));
+    CHECK(strcmp(cfg.on_break_start, "dunstctl set-paused true") == 0);
+    CHECK(cfg.on_break_end[0] == '\0');
+
+    cfg.on_break_start[0] = '\0';
+    CHECK(blink_config_save(&cfg, path));
+    CHECK(blink_config_load(&cfg, path));
+    CHECK(cfg.on_break_start[0] == '\0');
+    CHECK(cfg.on_break_end[0] == '\0');
+
+    g_unlink(path);
+    g_free(path);
+    g_log_remove_handler(NULL, handler_id);
+}
+
 static void test_autostart(const char *tmp_dir) {
     char *default_path = blink_autostart_desktop_path();
     CHECK(default_path != NULL);
@@ -297,6 +328,7 @@ int main(void) {
     test_save_and_load_roundtrip(tmp_dir);
     test_missing_and_broken_configs(tmp_dir);
     test_break_note(tmp_dir);
+    test_hook_commands(tmp_dir);
     test_autostart(tmp_dir);
     test_background_portal_options();
 

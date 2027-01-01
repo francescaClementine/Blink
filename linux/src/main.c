@@ -2,6 +2,7 @@
 #include "cli_remote.h"
 #include "config.h"
 #include "display_backend.h"
+#include "hooks.h"
 #include "hydration_store.h"
 #include "overlay.h"
 #include "settings.h"
@@ -32,6 +33,10 @@ typedef struct {
     Hydration water;
     HydrationReminder water_reminder;
     BlinkSound *sound;
+    BlinkHooks *hooks;
+    bool break_hook_active;
+    bool active_break_is_movement;
+    int64_t active_break_seconds;
     GCancellable *dbus_cancellable;
     GDBusConnection *system_bus;
     GDBusConnection *session_bus;
@@ -125,6 +130,39 @@ static void play_break_sound(BlinkApp *app) {
         return;
     }
     play_sound_path(app, app->config.sound_path);
+}
+
+static void run_break_hook(BlinkApp *app, BlinkHookEvent event) {
+    if (app->hooks == NULL) {
+        return;
+    }
+
+    if (event == BLINK_HOOK_BREAK_START) {
+        int64_t total_ms = blink_timer_total_ms(&app->timer);
+        app->active_break_is_movement =
+            blink_timer_movement_break_active(&app->timer);
+        app->active_break_seconds = total_ms > 0 ? total_ms / 1000 : 0;
+        app->break_hook_active = true;
+    } else if (!app->break_hook_active) {
+        return;
+    }
+
+    const char *cmd = event == BLINK_HOOK_BREAK_START
+                          ? app->config.on_break_start
+                          : app->config.on_break_end;
+    if (cmd[0] != '\0') {
+        BlinkHookMetadata meta = {
+            .break_seconds = app->active_break_seconds,
+            .break_type =
+                app->active_break_is_movement ? "movement" : "eye",
+        };
+        (void)blink_hooks_run_async(app->hooks, cmd, event, &meta,
+                                    BLINK_HOOK_DEFAULT_TIMEOUT_MS);
+    }
+
+    if (event == BLINK_HOOK_BREAK_END) {
+        app->break_hook_active = false;
+    }
 }
 
 static void save_stats_now(BlinkApp *app, int64_t now_ms) {
@@ -265,9 +303,11 @@ static void handle_timer_event(BlinkApp *app,
         blink_overlay_show(app->overlay,
                            blink_timer_remaining_seconds(&app->timer, now_ms),
                            compute_progress(&app->timer, now_ms));
+        run_break_hook(app, BLINK_HOOK_BREAK_START);
         break;
     case BLINK_TIMER_EVENT_BREAK_FINISHED:
         blink_overlay_hide(app->overlay);
+        run_break_hook(app, BLINK_HOOK_BREAK_END);
         blink_stats_record_completed(&app->stats);
         save_stats_now(app, now_ms);
         app->last_active_mono_ms = now_ms;
@@ -275,6 +315,7 @@ static void handle_timer_event(BlinkApp *app,
         break;
     case BLINK_TIMER_EVENT_BREAK_SKIPPED:
         blink_overlay_hide(app->overlay);
+        run_break_hook(app, BLINK_HOOK_BREAK_END);
         blink_stats_record_skipped(&app->stats);
         save_stats_now(app, now_ms);
         app->last_active_mono_ms = now_ms;
@@ -282,6 +323,7 @@ static void handle_timer_event(BlinkApp *app,
         break;
     case BLINK_TIMER_EVENT_BREAK_SNOOZED:
         blink_overlay_hide(app->overlay);
+        run_break_hook(app, BLINK_HOOK_BREAK_END);
         blink_stats_record_snoozed(&app->stats);
         save_stats_now(app, now_ms);
         app->last_active_mono_ms = now_ms;
@@ -294,6 +336,7 @@ static void handle_timer_event(BlinkApp *app,
         if (blink_overlay_is_visible(app->overlay)) {
             blink_overlay_hide(app->overlay);
         }
+        run_break_hook(app, BLINK_HOOK_BREAK_END);
         break;
     case BLINK_TIMER_EVENT_RESUMED:
         app->last_active_mono_ms = now_ms;
@@ -886,6 +929,7 @@ static void on_activate(GApplication *gapp, gpointer user_data) {
     g_free(water_path);
     refresh_water(app);
 
+    app->hooks = blink_hooks_new();
     app->initialized = true;
     g_application_hold(gapp);
     app->holding = true;
@@ -916,6 +960,8 @@ static void on_shutdown(GApplication *gapp, gpointer user_data) {
     cancel_timer_source(app);
     close_warning_notification(app);
     destroy_sound_ctx(app);
+    blink_hooks_free(app->hooks);
+    app->hooks = NULL;
     if (app->dbus_cancellable != NULL) {
         g_cancellable_cancel(app->dbus_cancellable);
         g_object_unref(app->dbus_cancellable);
