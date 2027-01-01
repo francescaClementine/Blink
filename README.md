@@ -128,7 +128,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ### Linux
 
-Launch **Blink** from your application menu or run `blink` (single-instance). Enable autostart under **Tray icon → Settings… → Start on login → Save**.
+Launch **Blink** from your application menu or run `blink` (single-instance). The first launch offers a short, skippable setup: what you want to look after, a starting rhythm, and an optional desk check. Reopen it from **Settings… → Setup guide**. Enable autostart under **Tray icon → Settings… → Start on login → Save**.
 
 - **Tray menu**: live remaining time, `Pause` / `Resume`, `Pause for 30 min`, `Pause for 1 hour`, `Break now`, optional `Focus session` presets (25/5, 50/10, or custom), `Stats…`, `Settings…`, and `Quit`. Focus pauses the regular cycle, offers pause/resume and early stop, then shows a restorative break before returning to the cycle.
 - **During a break**: press **`Esc`** to dismiss (always works, even in strict mode), **Skip** to start a fresh cycle (hidden in strict mode), or **Snooze** to defer.
@@ -161,7 +161,7 @@ Local files: `~/.config/blink/config.ini` (`GKeyFile`) and `~/.local/share/blink
 
 ### Android
 
-Open **Blink**, pick **Notification** or **Full-screen overlay** under **Settings**, use **Test 15s/5s** if you want a quick check, and tap **Start Blink** on the **Timer** tab. The optional Focus session controls also offer Pomodoro (25/5), Deep work (50/10), and a custom focus duration; the regular cycle resumes after a restorative break. See [android/README.md](android/README.md) for details.
+The first launch offers a short, skippable setup, which you can reopen with **Settings → Open setup guide**. To set things up by hand instead, pick **Notification** or **Full-screen overlay** under **Settings**, use **Test 15s/5s** if you want a quick check, and tap **Start Blink** on the **Timer** tab. The optional Focus session controls also offer Pomodoro (25/5), Deep work (50/10), and a custom focus duration; the regular cycle resumes after a restorative break. See [android/README.md](android/README.md) for details.
 
 ---
 

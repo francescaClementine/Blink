@@ -15,6 +15,9 @@
 #define BLINK_CONFIG_MAX_IDLE_SECONDS 86400
 #define BLINK_CONFIG_MAX_SOUND_PATH 4096
 
+/* Items in the desk checklist; BlinkConfig.desk_check holds one bit each. */
+#define BLINK_DESK_CHECK_COUNT 4
+
 #define BLINK_BREAK_NOTE_MAX_CHARS 120
 #define BLINK_BREAK_NOTE_CAPACITY (BLINK_BREAK_NOTE_MAX_CHARS * 4 + 1)
 
@@ -31,6 +34,10 @@ typedef struct {
     bool rotating_prompts;
     bool start_on_login;
     char break_note[BLINK_BREAK_NOTE_CAPACITY];
+    bool onboarding_done;
+    bool care_breathing;
+    bool care_hydration;
+    int desk_check;
 } BlinkConfig;
 
 void blink_config_set_break_note(BlinkConfig *cfg, const char *text);

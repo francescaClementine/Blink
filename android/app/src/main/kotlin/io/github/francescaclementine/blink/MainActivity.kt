@@ -62,6 +62,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
@@ -194,6 +195,40 @@ private fun BlinkAppRoot() {
             notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
+    val openOverlaySettings = {
+        val intent = Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:${context.packageName}"),
+        )
+        context.startActivity(intent)
+    }
+    val applyConfig = { updated: BlinkConfig ->
+        val saved = BlinkConfigStore(context).save(updated)
+        BlinkRuntime.publishConfig(saved)
+        BlinkService.sendAction(context, BlinkService.ACTION_RELOAD_CONFIG)
+    }
+
+    var setupReopened by rememberSaveable { mutableStateOf(false) }
+    if (!snapshot.config.onboardingDone || setupReopened) {
+        OnboardingScreen(
+            currentConfig = snapshot.config,
+            hasOverlayPermission = hasOverlayPermission,
+            hasNotificationPermission = hasNotificationPermission,
+            onRequestNotifications = { requestNotificationsIfNeeded() },
+            onOpenOverlaySettings = openOverlaySettings,
+            onSkip = {
+                if (!snapshot.config.onboardingDone) {
+                    applyConfig(snapshot.config.copy(onboardingDone = true))
+                }
+                setupReopened = false
+            },
+            onFinish = { updated ->
+                applyConfig(updated.copy(onboardingDone = true))
+                setupReopened = false
+            },
+        )
+        return
+    }
 
     Scaffold(
         containerColor = BlinkBg,
@@ -214,13 +249,7 @@ private fun BlinkAppRoot() {
                 BlinkTab.TIMER -> TimerScreen(
                     snapshot = snapshot,
                     hasOverlayPermission = hasOverlayPermission,
-                    onOpenOverlaySettings = {
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:${context.packageName}"),
-                        )
-                        context.startActivity(intent)
-                    },
+                    onOpenOverlaySettings = openOverlaySettings,
                     onStart = {
                         requestNotificationsIfNeeded()
                         BlinkService.sendAction(context, BlinkService.ACTION_START)
@@ -263,18 +292,9 @@ private fun BlinkAppRoot() {
                     hasOverlayPermission = hasOverlayPermission,
                     hasNotificationPermission = hasNotificationPermission,
                     onRequestNotifications = { requestNotificationsIfNeeded() },
-                    onOpenOverlaySettings = {
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:${context.packageName}"),
-                        )
-                        context.startActivity(intent)
-                    },
-                    onSave = { updated ->
-                        val saved = BlinkConfigStore(context).save(updated)
-                        BlinkRuntime.publishConfig(saved)
-                        BlinkService.sendAction(context, BlinkService.ACTION_RELOAD_CONFIG)
-                    },
+                    onOpenOverlaySettings = openOverlaySettings,
+                    onOpenSetup = { setupReopened = true },
+                    onSave = applyConfig,
                 )
             }
         }
@@ -1012,6 +1032,7 @@ private fun SettingsScreen(
     hasNotificationPermission: Boolean,
     onRequestNotifications: () -> Unit,
     onOpenOverlaySettings: () -> Unit,
+    onOpenSetup: () -> Unit,
     onSave: (BlinkConfig) -> Unit,
 ) {
     var workSeconds by remember(currentConfig) { mutableIntStateOf(currentConfig.workSeconds) }
@@ -1274,7 +1295,7 @@ private fun SettingsScreen(
         Button(
             onClick = {
                 onSave(
-                    BlinkConfig(
+                    currentConfig.copy(
                         workSeconds = workSeconds,
                         breakSeconds = breakSeconds,
                         snoozeSeconds = snoozeSeconds,
@@ -1304,6 +1325,10 @@ private fun SettingsScreen(
                 text = stringResource(if (savedBanner) R.string.saved else R.string.save_settings),
                 fontWeight = FontWeight.SemiBold,
             )
+        }
+
+        TextButton(onClick = onOpenSetup, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.open_setup_guide), color = BlinkTextMuted, fontSize = 13.sp)
         }
     }
 }
@@ -1376,7 +1401,7 @@ internal fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolea
 }
 
 @Composable
-private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(999.dp),
         color = if (selected) BlinkAccentSoft else BlinkSurface,

@@ -5,6 +5,7 @@
 #include "display_backend.h"
 #include "focus_session.h"
 #include "hydration_store.h"
+#include "onboarding.h"
 #include "overlay.h"
 #include "settings.h"
 #include "sound.h"
@@ -30,6 +31,7 @@ typedef struct {
     BlinkActivity *activity;
     BlinkOverlay *overlay;
     BlinkSettings *settings;
+    BlinkOnboarding *onboarding;
     BlinkStatsWindow *stats_window;
     BlinkTray *tray;
     Hydration water;
@@ -527,6 +529,11 @@ static void on_settings_water_goal(int goal_ml, void *user_data) {
 
 static void on_tray_settings(void *user_data) {
     BlinkApp *app = user_data;
+    /* Both windows edit a copy of the config, so only one is open at a time. */
+    if (blink_onboarding_is_open(app->onboarding)) {
+        blink_onboarding_show(app->onboarding, &app->config);
+        return;
+    }
     blink_settings_set_water_goal(app->settings, app->water.goal_ml);
     blink_settings_show(app->settings, &app->config);
 }
@@ -536,8 +543,7 @@ static void on_settings_test_sound(const char *sound_path, void *user_data) {
     play_sound_path(app, sound_path);
 }
 
-static void on_settings_save(const BlinkConfig *config, void *user_data) {
-    BlinkApp *app = user_data;
+static void apply_config(BlinkApp *app, const BlinkConfig *config) {
     app->config = *config;
     (void)blink_config_save(&app->config, NULL);
 
@@ -555,12 +561,17 @@ static void on_settings_save(const BlinkConfig *config, void *user_data) {
     blink_overlay_set_break_note(app->overlay, app->config.break_note);
     blink_timer_set_stretch_enabled(&app->timer,
                                     app->config.stretch_reminder_enabled);
-    (void)blink_autostart_set_enabled(app->config.start_on_login, NULL, NULL);
     if (!app->config.sound_enabled) {
         destroy_sound_ctx(app);
     }
     update_tray(app, now_ms);
     schedule_timer(app);
+}
+
+static void on_settings_save(const BlinkConfig *config, void *user_data) {
+    BlinkApp *app = user_data;
+    apply_config(app, config);
+    (void)blink_autostart_set_enabled(app->config.start_on_login, NULL, NULL);
 }
 
 static BlinkBackupSettings backup_settings(const BlinkApp *app) {
@@ -664,6 +675,30 @@ static void on_settings_import_backup(GtkWindow *parent, void *user_data) {
     /* Reopen Settings, so Save can't write the old values back. */
     blink_settings_close(app->settings);
     on_tray_settings(app);
+}
+
+static void on_settings_open_setup(void *user_data) {
+    BlinkApp *app = user_data;
+    blink_onboarding_show(app->onboarding, &app->config);
+}
+
+static void on_onboarding_finish(const BlinkConfig *config, void *user_data) {
+    apply_config(user_data, config);
+}
+
+static void on_onboarding_skip(void *user_data) {
+    BlinkApp *app = user_data;
+    if (!app->config.onboarding_done) {
+        app->config.onboarding_done = true;
+        (void)blink_config_save(&app->config, NULL);
+    }
+}
+
+/* Interval flags are for quick tests and must leave the saved config alone. */
+static bool has_interval_overrides(const BlinkApp *app) {
+    return app->cli_work_seconds > 0 || app->cli_break_seconds > 0 ||
+           app->cli_snooze_seconds > 0 || app->cli_idle_pause_seconds > 0 ||
+           app->cli_idle_reset_seconds > 0;
 }
 
 static void on_tray_quit(void *user_data) {
@@ -1100,6 +1135,7 @@ static void on_activate(GApplication *gapp, gpointer user_data) {
         .on_test_sound = on_settings_test_sound,
         .on_export_backup = on_settings_export_backup,
         .on_import_backup = on_settings_import_backup,
+        .on_open_setup = on_settings_open_setup,
         .user_data = app,
     };
     app->settings = blink_settings_new(&settings_cbs);
@@ -1161,6 +1197,13 @@ static void on_activate(GApplication *gapp, gpointer user_data) {
     g_free(water_path);
     refresh_water(app);
 
+    const BlinkOnboardingCallbacks onboarding_cbs = {
+        .on_finish = on_onboarding_finish,
+        .on_skip = on_onboarding_skip,
+        .user_data = app,
+    };
+    app->onboarding = blink_onboarding_new(&onboarding_cbs);
+
     app->initialized = true;
     g_application_hold(gapp);
     app->holding = true;
@@ -1183,6 +1226,10 @@ static void on_activate(GApplication *gapp, gpointer user_data) {
                                     blink_timer_boottime_ms());
     update_tray(app, init_now);
     schedule_timer(app);
+
+    if (!app->config.onboarding_done && !has_interval_overrides(app)) {
+        blink_onboarding_show(app->onboarding, &app->config);
+    }
 }
 
 static void on_shutdown(GApplication *gapp, gpointer user_data) {
@@ -1220,6 +1267,8 @@ static void on_shutdown(GApplication *gapp, gpointer user_data) {
     app->tray = NULL;
     blink_stats_window_free(app->stats_window);
     app->stats_window = NULL;
+    blink_onboarding_free(app->onboarding);
+    app->onboarding = NULL;
     blink_settings_free(app->settings);
     app->settings = NULL;
     blink_overlay_free(app->overlay);

@@ -37,6 +37,9 @@ static void assert_defaults(const BlinkConfig *cfg) {
     CHECK(cfg->rotating_prompts);
     CHECK(!cfg->start_on_login);
     CHECK(cfg->break_note[0] == '\0');
+    CHECK(!cfg->care_breathing);
+    CHECK(!cfg->care_hydration);
+    CHECK(cfg->desk_check == 0);
 }
 
 static void test_defaults_and_null_guards(void) {
@@ -152,6 +155,52 @@ static void test_break_note(const char *tmp_dir) {
     CHECK(g_file_set_contents(path, "[blink]\nwork_seconds=900\n", -1, NULL));
     CHECK(blink_config_load(&cfg, path));
     CHECK(cfg.break_note[0] == '\0');
+    g_unlink(path);
+    g_free(path);
+}
+
+static void test_onboarding(const char *tmp_dir) {
+    char *path = g_build_filename(tmp_dir, "onboarding.ini", NULL);
+    BlinkConfig cfg;
+
+    /* A fresh install has no file yet, so setup is offered. */
+    CHECK(!blink_config_load(&cfg, path));
+    CHECK(!cfg.onboarding_done);
+
+    cfg.onboarding_done = true;
+    cfg.care_breathing = true;
+    cfg.care_hydration = true;
+    cfg.desk_check = 0x5;
+    CHECK(blink_config_save(&cfg, path));
+    BlinkConfig loaded;
+    CHECK(blink_config_load(&loaded, path));
+    CHECK(loaded.onboarding_done);
+    CHECK(loaded.care_breathing);
+    CHECK(loaded.care_hydration);
+    CHECK(loaded.desk_check == 0x5);
+
+    cfg.onboarding_done = false;
+    CHECK(blink_config_save(&cfg, path));
+    CHECK(blink_config_load(&loaded, path));
+    CHECK(!loaded.onboarding_done);
+
+    /* Files from before onboarding belong to people who already use Blink. */
+    CHECK(g_file_set_contents(path, "[blink]\nwork_seconds=1500\n", -1, NULL));
+    CHECK(blink_config_load(&loaded, path));
+    CHECK(loaded.onboarding_done);
+    CHECK(loaded.work_seconds == 1500);
+
+    CHECK(g_file_set_contents(path, "[blink]\ndesk_check=99\n", -1, NULL));
+    CHECK(blink_config_load(&loaded, path));
+    CHECK(loaded.desk_check == 0);
+
+    GLogFunc old_handler =
+        g_log_set_default_handler(ignore_warnings, NULL);
+    CHECK(g_file_set_contents(path, "not a key file", -1, NULL));
+    CHECK(!blink_config_load(&loaded, path));
+    CHECK(loaded.onboarding_done);
+    g_log_set_default_handler(old_handler, NULL);
+
     g_unlink(path);
     g_free(path);
 }
@@ -297,6 +346,7 @@ int main(void) {
     test_save_and_load_roundtrip(tmp_dir);
     test_missing_and_broken_configs(tmp_dir);
     test_break_note(tmp_dir);
+    test_onboarding(tmp_dir);
     test_autostart(tmp_dir);
     test_background_portal_options();
 

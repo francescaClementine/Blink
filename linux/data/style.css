@@ -231,6 +231,28 @@ window.blink-dialog switch slider {
   padding: 5px 12px;
 }
 
+window.blink-dialog checkbutton check,
+window.blink-dialog radiobutton radio {
+  background-image: none;
+  background-color: @blink_bg;
+  border: 1px solid @blink_border_strong;
+  box-shadow: none;
+  color: transparent;
+  min-width: 16px;
+  min-height: 16px;
+}
+
+window.blink-dialog checkbutton check:checked,
+window.blink-dialog radiobutton radio:checked {
+  background-color: @blink_accent;
+  border-color: @blink_accent;
+  color: @blink_bg;
+}
+
+window.blink-dialog checkbutton check:disabled {
+  opacity: 0.5;
+}
+
 /* Stats window tabs & metrics */
 window.blink-dialog stackswitcher button {
   font-size: 13px;
