@@ -212,6 +212,7 @@ private fun BlinkAppRoot() {
     if (!snapshot.config.onboardingDone || setupReopened) {
         OnboardingScreen(
             currentConfig = snapshot.config,
+            tracksWater = water.enabled,
             hasOverlayPermission = hasOverlayPermission,
             hasNotificationPermission = hasNotificationPermission,
             onRequestNotifications = { requestNotificationsIfNeeded() },
@@ -222,8 +223,9 @@ private fun BlinkAppRoot() {
                 }
                 setupReopened = false
             },
-            onFinish = { updated ->
+            onFinish = { updated, trackWater ->
                 applyConfig(updated.copy(onboardingDone = true))
+                saveWater(water.on(LocalDate.now()).copy(enabled = trackWater))
                 setupReopened = false
             },
         )

@@ -38,7 +38,6 @@ static void assert_defaults(const BlinkConfig *cfg) {
     CHECK(!cfg->start_on_login);
     CHECK(cfg->break_note[0] == '\0');
     CHECK(!cfg->care_breathing);
-    CHECK(!cfg->care_hydration);
     CHECK(cfg->desk_check == 0);
 }
 
@@ -169,14 +168,12 @@ static void test_onboarding(const char *tmp_dir) {
 
     cfg.onboarding_done = true;
     cfg.care_breathing = true;
-    cfg.care_hydration = true;
     cfg.desk_check = 0x5;
     CHECK(blink_config_save(&cfg, path));
     BlinkConfig loaded;
     CHECK(blink_config_load(&loaded, path));
     CHECK(loaded.onboarding_done);
     CHECK(loaded.care_breathing);
-    CHECK(loaded.care_hydration);
     CHECK(loaded.desk_check == 0x5);
 
     cfg.onboarding_done = false;

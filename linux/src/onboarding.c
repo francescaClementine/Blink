@@ -35,6 +35,7 @@ struct BlinkOnboarding {
     GtkWidget *desk_checks[BLINK_DESK_CHECK_COUNT];
     int step;
     BlinkConfig draft;
+    bool track_water;
     BlinkOnboardingCallbacks callbacks;
 };
 
@@ -97,8 +98,8 @@ static void build_care_step(BlinkOnboarding *onboarding) {
                   onboarding->draft.care_breathing);
     onboarding->hydration_check =
         add_check(card, "Hydration",
-                  "Not available yet. Blink will remember your interest.",
-                  onboarding->draft.care_hydration);
+                  "A daily water goal and a 60-minute reminder.",
+                  onboarding->track_water);
 }
 
 static void build_rhythm_step(BlinkOnboarding *onboarding) {
@@ -178,7 +179,7 @@ static void collect_choices(BlinkOnboarding *onboarding) {
     BlinkConfig *draft = &onboarding->draft;
     draft->stretch_reminder_enabled = is_checked(onboarding->movement_check);
     draft->care_breathing = is_checked(onboarding->breathing_check);
-    draft->care_hydration = is_checked(onboarding->hydration_check);
+    onboarding->track_water = is_checked(onboarding->hydration_check);
 
     for (int i = GENTLE; i <= FOCUS; i++) {
         if (is_checked(onboarding->rhythm_radios[i])) {
@@ -221,6 +222,7 @@ static void on_next_clicked(GtkButton *button, gpointer user_data) {
     gtk_widget_destroy(window);
     if (onboarding->callbacks.on_finish != NULL) {
         onboarding->callbacks.on_finish(&onboarding->draft,
+                                        onboarding->track_water,
                                         onboarding->callbacks.user_data);
     }
 }
@@ -273,7 +275,7 @@ BlinkOnboarding *blink_onboarding_new(const BlinkOnboardingCallbacks *callbacks)
 }
 
 void blink_onboarding_show(BlinkOnboarding *onboarding,
-                           const BlinkConfig *current) {
+                           const BlinkConfig *current, bool tracks_water) {
     if (onboarding == NULL || current == NULL) {
         return;
     }
@@ -282,6 +284,7 @@ void blink_onboarding_show(BlinkOnboarding *onboarding,
         return;
     }
     onboarding->draft = *current;
+    onboarding->track_water = tracks_water;
 
     GtkWidget *win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(win), "Welcome to Blink");

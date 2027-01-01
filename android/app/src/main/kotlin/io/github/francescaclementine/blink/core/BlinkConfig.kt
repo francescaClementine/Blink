@@ -29,7 +29,6 @@ data class BlinkConfig(
     val personalBreakNote: String = "",
     val onboardingDone: Boolean = false,
     val careBreathing: Boolean = false,
-    val careHydration: Boolean = false,
     /** One bit per item of the desk checklist. */
     val deskCheck: Int = 0,
 ) {
@@ -107,7 +106,6 @@ class BlinkConfigStore(context: Context) {
             // Settings saved before onboarding existed belong to an existing user.
             onboardingDone = prefs.getBoolean(KEY_ONBOARDING_DONE, prefs.contains(KEY_WORK_SECONDS)),
             careBreathing = prefs.getBoolean(KEY_CARE_BREATHING, false),
-            careHydration = prefs.getBoolean(KEY_CARE_HYDRATION, false),
             deskCheck = prefs.getInt(KEY_DESK_CHECK, 0),
         ).sanitized()
     }
@@ -129,7 +127,6 @@ class BlinkConfigStore(context: Context) {
             .putString(KEY_PERSONAL_BREAK_NOTE, clean.personalBreakNote)
             .putBoolean(KEY_ONBOARDING_DONE, clean.onboardingDone)
             .putBoolean(KEY_CARE_BREATHING, clean.careBreathing)
-            .putBoolean(KEY_CARE_HYDRATION, clean.careHydration)
             .putInt(KEY_DESK_CHECK, clean.deskCheck)
             .apply()
         return clean
@@ -151,7 +148,6 @@ class BlinkConfigStore(context: Context) {
         const val KEY_START_ON_BOOT = "start_on_boot"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val KEY_CARE_BREATHING = "care_breathing"
-        const val KEY_CARE_HYDRATION = "care_hydration"
         const val KEY_DESK_CHECK = "desk_check"
     }
 }

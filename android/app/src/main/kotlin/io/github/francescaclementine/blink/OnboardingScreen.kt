@@ -70,18 +70,19 @@ private val DESK_ITEMS = listOf(
 @Composable
 internal fun OnboardingScreen(
     currentConfig: BlinkConfig,
+    tracksWater: Boolean,
     hasOverlayPermission: Boolean,
     hasNotificationPermission: Boolean,
     onRequestNotifications: () -> Unit,
     onOpenOverlaySettings: () -> Unit,
     onSkip: () -> Unit,
-    onFinish: (BlinkConfig) -> Unit,
+    onFinish: (config: BlinkConfig, trackWater: Boolean) -> Unit,
 ) {
     // Saveable, because the overlay permission page can outlive this activity.
     var stepIndex by rememberSaveable { mutableIntStateOf(0) }
     var movement by rememberSaveable { mutableStateOf(currentConfig.stretchReminderEnabled) }
     var breathing by rememberSaveable { mutableStateOf(currentConfig.careBreathing) }
-    var hydration by rememberSaveable { mutableStateOf(currentConfig.careHydration) }
+    var hydration by rememberSaveable { mutableStateOf(tracksWater) }
     val currentRhythm = currentConfig.rhythm()
     var rhythm by rememberSaveable { mutableStateOf(currentRhythm) }
     var breakMode by rememberSaveable { mutableStateOf(currentConfig.breakMode) }
@@ -124,10 +125,10 @@ internal fun OnboardingScreen(
                                 scheduled.copy(
                                     stretchReminderEnabled = movement,
                                     careBreathing = breathing,
-                                    careHydration = hydration,
                                     breakMode = breakMode,
                                     deskCheck = deskCheck,
                                 ),
+                                hydration,
                             )
                         } else {
                             stepIndex++
@@ -173,7 +174,7 @@ internal fun OnboardingScreen(
                                 CheckRow(stringResource(R.string.setup_eyes), stringResource(R.string.setup_eyes_detail), checked = true, enabled = false) {}
                                 CheckRow(stringResource(R.string.setup_movement), stringResource(R.string.setup_movement_detail), movement) { movement = it }
                                 CheckRow(stringResource(R.string.setup_breathing), stringResource(R.string.setup_not_available_detail), breathing) { breathing = it }
-                                CheckRow(stringResource(R.string.setup_hydration), stringResource(R.string.setup_not_available_detail), hydration) { hydration = it }
+                                CheckRow(stringResource(R.string.setup_hydration), stringResource(R.string.setup_hydration_detail), hydration) { hydration = it }
                             }
 
                             SetupStep.RHYTHM -> {

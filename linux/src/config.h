@@ -36,7 +36,6 @@ typedef struct {
     char break_note[BLINK_BREAK_NOTE_CAPACITY];
     bool onboarding_done;
     bool care_breathing;
-    bool care_hydration;
     int desk_check;
 } BlinkConfig;
 

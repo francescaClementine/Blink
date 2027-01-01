@@ -112,7 +112,6 @@ void blink_config_set_defaults(BlinkConfig *cfg) {
     cfg->break_note[0] = '\0';
     cfg->onboarding_done = false;
     cfg->care_breathing = false;
-    cfg->care_hydration = false;
     cfg->desk_check = 0;
 }
 
@@ -232,7 +231,6 @@ bool blink_config_load(BlinkConfig *cfg, const char *path) {
     /* Files written before onboarding existed belong to existing users. */
     cfg->onboarding_done = read_bool_safe(kf, "onboarding_done", true);
     cfg->care_breathing = read_bool_safe(kf, "care_breathing", false);
-    cfg->care_hydration = read_bool_safe(kf, "care_hydration", false);
     cfg->desk_check = (int)read_int64_clamped(
         kf, "desk_check", 0, (1 << BLINK_DESK_CHECK_COUNT) - 1, 0);
 
@@ -298,8 +296,6 @@ bool blink_config_save(const BlinkConfig *cfg, const char *path) {
                            clean.onboarding_done);
     g_key_file_set_boolean(kf, BLINK_CONFIG_GROUP, "care_breathing",
                            clean.care_breathing);
-    g_key_file_set_boolean(kf, BLINK_CONFIG_GROUP, "care_hydration",
-                           clean.care_hydration);
     g_key_file_set_integer(kf, BLINK_CONFIG_GROUP, "desk_check",
                            clean.desk_check);
 

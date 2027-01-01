@@ -527,11 +527,15 @@ static void on_settings_water_goal(int goal_ml, void *user_data) {
     save_water(app);
 }
 
+static void show_onboarding(BlinkApp *app) {
+    blink_onboarding_show(app->onboarding, &app->config, app->water.enabled);
+}
+
 static void on_tray_settings(void *user_data) {
     BlinkApp *app = user_data;
     /* Both windows edit a copy of the config, so only one is open at a time. */
     if (blink_onboarding_is_open(app->onboarding)) {
-        blink_onboarding_show(app->onboarding, &app->config);
+        show_onboarding(app);
         return;
     }
     blink_settings_set_water_goal(app->settings, app->water.goal_ml);
@@ -679,11 +683,13 @@ static void on_settings_import_backup(GtkWindow *parent, void *user_data) {
 
 static void on_settings_open_setup(void *user_data) {
     BlinkApp *app = user_data;
-    blink_onboarding_show(app->onboarding, &app->config);
+    show_onboarding(app);
 }
 
-static void on_onboarding_finish(const BlinkConfig *config, void *user_data) {
+static void on_onboarding_finish(const BlinkConfig *config, bool track_water,
+                                 void *user_data) {
     apply_config(user_data, config);
+    on_tray_water_toggle(track_water, user_data);
 }
 
 static void on_onboarding_skip(void *user_data) {
@@ -1228,7 +1234,7 @@ static void on_activate(GApplication *gapp, gpointer user_data) {
     schedule_timer(app);
 
     if (!app->config.onboarding_done && !has_interval_overrides(app)) {
-        blink_onboarding_show(app->onboarding, &app->config);
+        show_onboarding(app);
     }
 }
 

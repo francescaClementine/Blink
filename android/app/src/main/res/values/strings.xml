@@ -157,6 +157,7 @@
     <string name="setup_movement_detail">A reminder to stretch every 60 minutes.</string>
     <string name="setup_breathing">Breathing</string>
     <string name="setup_hydration">Hydration</string>
+    <string name="setup_hydration_detail">A daily water goal and a 60-minute reminder.</string>
     <string name="setup_not_available_detail">Not available yet. Blink will remember your interest.</string>
     <string name="setup_rhythm_title">Pick a starting rhythm</string>
     <string name="setup_rhythm_subtitle">You can fine-tune this in Settings at any time.</string>
