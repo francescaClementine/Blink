@@ -49,6 +49,33 @@ blink --break-now     # start a break immediately
 
 When no instance is running, the command exits with a helpful message instead of starting a new copy.
 
+## Break automation hooks
+
+You can run optional local commands when a break starts and ends via **Settings** or `~/.config/blink/config.ini` under `[blink]`:
+
+```ini
+[blink]
+on_break_start=playerctl pause
+on_break_end=playerctl play
+```
+
+Other safe examples:
+
+- **Pause notifications with Dunst:**
+  - `on_break_start=dunstctl set-paused true`
+  - `on_break_end=dunstctl set-paused false`
+- **Run a custom script (remember `chmod +x`):**
+  - `on_break_start=/home/you/.local/bin/blink-start.sh`
+  - `on_break_end=/home/you/.local/bin/blink-end.sh`
+
+Commands are parsed directly into arguments (no shell is invoked), run asynchronously with a 5-second timeout so a slow or failing command cannot freeze the break overlay, and inherit your environment with these extra variables:
+
+- `BLINK_EVENT` — `break_start` or `break_end`
+- `BLINK_BREAK_SECONDS` — duration of the break in seconds (e.g. `20`)
+- `BLINK_BREAK_TYPE` — `eye` or `movement`
+
+> **Security note:** Both settings are empty and disabled by default. Any command you configure executes with your user account's permissions. Only configure commands and scripts you trust.
+
 ## Wayland
 
 Wayland sessions use optional layer shell support when the compositor provides it, with a regular fullscreen fallback otherwise. See [WAYLAND.md](WAYLAND.md) for compositor behavior, build options, known limits, and manual testing.

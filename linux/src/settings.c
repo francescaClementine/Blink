@@ -22,6 +22,8 @@ struct BlinkSettings {
     GtkWidget *rotating_prompts_switch;
     GtkWidget *autostart_switch;
     GtkWidget *break_note_entry;
+    GtkWidget *hook_start_entry;
+    GtkWidget *hook_end_entry;
     BlinkConfig draft;
     BlinkSettingsCallbacks callbacks;
     int water_goal_ml;
@@ -105,6 +107,8 @@ static void on_window_destroy(GtkWidget *widget, gpointer user_data) {
     settings->rotating_prompts_switch = NULL;
     settings->autostart_switch = NULL;
     settings->break_note_entry = NULL;
+    settings->hook_start_entry = NULL;
+    settings->hook_end_entry = NULL;
 }
 
 static gboolean on_key_press(GtkWidget *widget,
@@ -261,6 +265,12 @@ static void on_save_clicked(GtkButton *button, gpointer user_data) {
         gtk_switch_get_active(GTK_SWITCH(settings->autostart_switch)) != FALSE;
     blink_config_set_break_note(&saved,
         gtk_entry_get_text(GTK_ENTRY(settings->break_note_entry)));
+    g_strlcpy(saved.on_break_start,
+              gtk_entry_get_text(GTK_ENTRY(settings->hook_start_entry)),
+              sizeof(saved.on_break_start));
+    g_strlcpy(saved.on_break_end,
+              gtk_entry_get_text(GTK_ENTRY(settings->hook_end_entry)),
+              sizeof(saved.on_break_end));
     blink_config_sanitize(&saved);
 
     if (settings->callbacks.on_save != NULL) {
@@ -486,6 +496,40 @@ void blink_settings_show(BlinkSettings *settings, const BlinkConfig *current) {
                        settings->draft.break_note);
     gtk_grid_attach(GTK_GRID(prefs_grid), note_label, 0, 5, 2, 1);
     gtk_grid_attach(GTK_GRID(prefs_grid), settings->break_note_entry, 0, 6, 2, 1);
+
+    const char *hook_tooltip =
+        "Optional command run directly (no shell). Runs with your user permissions.";
+
+    GtkWidget *hook_start_label =
+        gtk_label_new("Break start command (optional)");
+    gtk_widget_set_halign(hook_start_label, GTK_ALIGN_START);
+    gtk_style_context_add_class(gtk_widget_get_style_context(hook_start_label),
+                                "blink-row-label");
+    settings->hook_start_entry = gtk_entry_new();
+    gtk_entry_set_max_length(GTK_ENTRY(settings->hook_start_entry),
+                             BLINK_CONFIG_MAX_HOOK_CMD - 1);
+    gtk_entry_set_placeholder_text(GTK_ENTRY(settings->hook_start_entry),
+                                   "e.g. playerctl pause");
+    gtk_entry_set_text(GTK_ENTRY(settings->hook_start_entry),
+                       settings->draft.on_break_start);
+    gtk_widget_set_tooltip_text(settings->hook_start_entry, hook_tooltip);
+    gtk_grid_attach(GTK_GRID(prefs_grid), hook_start_label, 0, 7, 2, 1);
+    gtk_grid_attach(GTK_GRID(prefs_grid), settings->hook_start_entry, 0, 8, 2, 1);
+
+    GtkWidget *hook_end_label = gtk_label_new("Break end command (optional)");
+    gtk_widget_set_halign(hook_end_label, GTK_ALIGN_START);
+    gtk_style_context_add_class(gtk_widget_get_style_context(hook_end_label),
+                                "blink-row-label");
+    settings->hook_end_entry = gtk_entry_new();
+    gtk_entry_set_max_length(GTK_ENTRY(settings->hook_end_entry),
+                             BLINK_CONFIG_MAX_HOOK_CMD - 1);
+    gtk_entry_set_placeholder_text(GTK_ENTRY(settings->hook_end_entry),
+                                   "e.g. playerctl play");
+    gtk_entry_set_text(GTK_ENTRY(settings->hook_end_entry),
+                       settings->draft.on_break_end);
+    gtk_widget_set_tooltip_text(settings->hook_end_entry, hook_tooltip);
+    gtk_grid_attach(GTK_GRID(prefs_grid), hook_end_label, 0, 9, 2, 1);
+    gtk_grid_attach(GTK_GRID(prefs_grid), settings->hook_end_entry, 0, 10, 2, 1);
 
     gtk_box_pack_start(GTK_BOX(root), prefs_card, FALSE, FALSE, 0);
 

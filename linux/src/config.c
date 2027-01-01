@@ -57,6 +57,49 @@ static bool read_bool_safe(GKeyFile *kf, const char *key, bool fallback) {
     return val != FALSE;
 }
 
+static void sanitize_hook_cmd(char *buf, size_t capacity) {
+    if (buf == NULL || capacity == 0) {
+        return;
+    }
+    buf[capacity - 1] = '\0';
+    if (strpbrk(buf, "\r\n") != NULL || !g_utf8_validate(buf, -1, NULL)) {
+        buf[0] = '\0';
+        return;
+    }
+    g_strstrip(buf);
+}
+
+static void read_hook_cmd(GKeyFile *kf,
+                          const char *key,
+                          char *dst,
+                          size_t capacity) {
+    if (!g_key_file_has_key(kf, BLINK_CONFIG_GROUP, key, NULL)) {
+        return;
+    }
+
+    GError *str_err = NULL;
+    char *val = g_key_file_get_string(kf, BLINK_CONFIG_GROUP, key, &str_err);
+    if (str_err != NULL) {
+        g_warning("blink: invalid string for '%s': %s; using default", key,
+                  str_err->message);
+        g_error_free(str_err);
+        return;
+    }
+    if (val != NULL) {
+        if (strlen(val) >= capacity) {
+            g_warning("blink: '%s' exceeds max length; ignoring", key);
+        } else if (strpbrk(val, "\r\n") != NULL ||
+                   !g_utf8_validate(val, -1, NULL)) {
+            g_warning("blink: '%s' must be a single valid UTF-8 line; ignoring",
+                      key);
+        } else {
+            g_strlcpy(dst, val, capacity);
+            g_strstrip(dst);
+        }
+        g_free(val);
+    }
+}
+
 /* Store a single line of valid UTF-8, limited by characters rather than bytes. */
 void blink_config_set_break_note(BlinkConfig *cfg, const char *text) {
     if (cfg == NULL) {
@@ -110,6 +153,8 @@ void blink_config_set_defaults(BlinkConfig *cfg) {
     cfg->rotating_prompts = true;
     cfg->start_on_login = false;
     cfg->break_note[0] = '\0';
+    cfg->on_break_start[0] = '\0';
+    cfg->on_break_end[0] = '\0';
 }
 
 void blink_config_sanitize(BlinkConfig *cfg) {
@@ -144,6 +189,8 @@ void blink_config_sanitize(BlinkConfig *cfg) {
     }
 
     cfg->sound_path[sizeof(cfg->sound_path) - 1] = '\0';
+    sanitize_hook_cmd(cfg->on_break_start, sizeof(cfg->on_break_start));
+    sanitize_hook_cmd(cfg->on_break_end, sizeof(cfg->on_break_end));
 }
 
 char *blink_config_default_path(void) {
@@ -220,6 +267,10 @@ bool blink_config_load(BlinkConfig *cfg, const char *path) {
     char *note = g_key_file_get_string(kf, BLINK_CONFIG_GROUP, "break_note", NULL);
     blink_config_set_break_note(cfg, note);
     g_free(note);
+    read_hook_cmd(kf, "on_break_start", cfg->on_break_start,
+                  sizeof(cfg->on_break_start));
+    read_hook_cmd(kf, "on_break_end", cfg->on_break_end,
+                  sizeof(cfg->on_break_end));
 
     blink_config_sanitize(cfg);
 
@@ -279,6 +330,14 @@ bool blink_config_save(const BlinkConfig *cfg, const char *path) {
                            clean.start_on_login);
 
     g_key_file_set_string(kf, BLINK_CONFIG_GROUP, "break_note", clean.break_note);
+    if (clean.on_break_start[0] != '\0') {
+        g_key_file_set_string(kf, BLINK_CONFIG_GROUP, "on_break_start",
+                              clean.on_break_start);
+    }
+    if (clean.on_break_end[0] != '\0') {
+        g_key_file_set_string(kf, BLINK_CONFIG_GROUP, "on_break_end",
+                              clean.on_break_end);
+    }
 
     gsize length = 0;
     GError *error = NULL;
