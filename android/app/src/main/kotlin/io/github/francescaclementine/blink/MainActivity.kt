@@ -42,6 +42,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import io.github.francescaclementine.blink.ui.theme.BlinkRadius
+import io.github.francescaclementine.blink.ui.theme.BlinkRingTrack
+import io.github.francescaclementine.blink.ui.theme.rememberReducedMotion
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -122,8 +136,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0F1115")),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0F1115")),
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0C0D18")),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0C0D18")),
         )
         BlinkRuntime.ensureLoaded(this)
         setContent {
@@ -204,13 +218,26 @@ private fun BlinkAppRoot() {
             )
         },
     ) { innerPadding ->
-        Box(
+        val reducedMotion = rememberReducedMotion()
+        AnimatedContent(
+            targetState = activeTab,
             modifier = Modifier
                 .fillMaxSize()
                 .background(BlinkBg)
                 .padding(innerPadding),
-        ) {
-            when (activeTab) {
+            transitionSpec = {
+                if (reducedMotion) {
+                    fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                } else {
+                    val forward = targetState.ordinal > initialState.ordinal
+                    val direction = if (forward) 1 else -1
+                    (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { width -> direction * width / 12 }) togetherWith
+                        (fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { width -> -direction * width / 12 })
+                }
+            },
+            label = "tabTransition",
+        ) { tab ->
+            when (tab) {
                 BlinkTab.TIMER -> TimerScreen(
                     snapshot = snapshot,
                     hasOverlayPermission = hasOverlayPermission,
@@ -308,7 +335,12 @@ private fun BlinkBottomBar(
                         .weight(1f)
                         .clip(RoundedCornerShape(999.dp))
                         .background(if (selected) BlinkAccentSoft else Color.Transparent)
-                        .clickable { onSelect(tab) }
+                        .selectable(
+                            selected = selected,
+                            role = Role.Tab,
+                            onClick = { onSelect(tab) },
+                        )
+                        .heightIn(min = 48.dp)
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -416,7 +448,7 @@ private fun TimerScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column {
-                Text(stringResource(R.string.app_name), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = BlinkText)
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = BlinkText)
                 Text(
                     text = if (snapshot.config.breakMode == BreakMode.OVERLAY) {
                         stringResource(R.string.mode_overlay)
@@ -453,7 +485,7 @@ private fun TimerScreen(
             Surface(
                 color = BlinkSurface,
                 border = BorderStroke(1.dp, BlinkAccentBorder),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(BlinkRadius.card),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -492,7 +524,7 @@ private fun TimerScreen(
                     center = center,
                 )
                 drawArc(
-                    color = Color(0x22E8EDF2),
+                    color = BlinkRingTrack,
                     startAngle = 0f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -519,8 +551,7 @@ private fun TimerScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = BlinkTimer.formatRemaining(displayRemainingSeconds),
-                    fontSize = 54.sp,
-                    fontWeight = FontWeight.Light,
+                    style = MaterialTheme.typography.displayMedium,
                     color = BlinkText,
                 )
                 Text(
@@ -643,7 +674,9 @@ private fun TimerScreen(
                         onClick = onPause30m,
                         shape = RoundedCornerShape(999.dp),
                         border = BorderStroke(1.dp, BlinkBorder),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp),
                     ) {
                         Text(stringResource(R.string.pause_30m), color = BlinkTextMuted, fontSize = 13.sp)
                     }
@@ -651,7 +684,9 @@ private fun TimerScreen(
                         onClick = onPause1h,
                         shape = RoundedCornerShape(999.dp),
                         border = BorderStroke(1.dp, BlinkBorder),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp),
                     ) {
                         Text(stringResource(R.string.pause_1h), color = BlinkTextMuted, fontSize = 13.sp)
                     }
@@ -838,7 +873,7 @@ private fun StatsScreen(snapshot: BlinkSnapshot) {
             .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.tab_stats), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = BlinkText)
+        Text(stringResource(R.string.tab_stats), style = MaterialTheme.typography.headlineSmall, color = BlinkText)
         Text(stringResource(R.string.stats_storage_note), fontSize = 12.sp, color = BlinkTextSubtle)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -855,8 +890,7 @@ private fun StatsScreen(snapshot: BlinkSnapshot) {
                     Column {
                         Text(
                             text = snapshot.todayStats.completedBreaks.toString(),
-                            fontSize = 44.sp,
-                            fontWeight = FontWeight.Light,
+                            style = MaterialTheme.typography.titleLarge,
                             color = BlinkText,
                         )
                         Text(stringResource(R.string.completed_breaks_today), fontSize = 13.sp, color = BlinkTextMuted)
@@ -924,8 +958,7 @@ private fun MonthStats(days: List<DailyStats>) {
             Column {
                 Text(
                     text = summary.completedBreaks.toString(),
-                    fontSize = 44.sp,
-                    fontWeight = FontWeight.Light,
+                    style = MaterialTheme.typography.titleLarge,
                     color = BlinkText,
                 )
                 Text(stringResource(R.string.completed_breaks_month), fontSize = 13.sp, color = BlinkTextMuted)
@@ -1064,7 +1097,7 @@ private fun SettingsScreen(
             .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(stringResource(R.string.tab_settings), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = BlinkText)
+        Text(stringResource(R.string.tab_settings), style = MaterialTheme.typography.headlineSmall, color = BlinkText)
 
         BlinkCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1181,7 +1214,7 @@ private fun SettingsScreen(
                             shape = RoundedCornerShape(999.dp),
                             border = BorderStroke(1.dp, BlinkBorderStrong),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                            modifier = Modifier.height(32.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(stringResource(R.string.test_sound), color = BlinkTextMuted, fontSize = 12.sp)
                         }
@@ -1221,7 +1254,7 @@ private fun SettingsScreen(
                             TextButton(
                                 onClick = { soundUri = "" },
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                modifier = Modifier.height(32.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
                             ) {
                                 Text(stringResource(R.string.reset), color = BlinkTextMuted, fontSize = 12.sp)
                             }
@@ -1242,7 +1275,7 @@ private fun SettingsScreen(
                             shape = RoundedCornerShape(999.dp),
                             border = BorderStroke(1.dp, BlinkBorderStrong),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                            modifier = Modifier.height(32.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(stringResource(R.string.choose), color = BlinkAccent, fontSize = 12.sp)
                         }
@@ -1338,17 +1371,22 @@ internal fun StepperRow(
 
 @Composable
 private fun StepCircleButton(label: String, onClick: () -> Unit) {
-    Surface(
-        shape = CircleShape,
-        color = BlinkBg,
-        border = BorderStroke(1.dp, BlinkBorderStrong),
+    Box(
         modifier = Modifier
-            .size(34.dp)
+            .size(48.dp)
             .clip(CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(label, color = BlinkText, fontSize = 18.sp)
+        Surface(
+            shape = CircleShape,
+            color = BlinkBg,
+            border = BorderStroke(1.dp, BlinkBorderStrong),
+            modifier = Modifier.size(36.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(label, color = BlinkText, fontSize = 18.sp)
+            }
         }
     }
 }
@@ -1383,15 +1421,24 @@ private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
         border = BorderStroke(1.dp, if (selected) BlinkAccentBorder else BlinkBorder),
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
-            .clickable(onClick = onClick),
+            .selectable(
+                selected = selected,
+                role = Role.Tab,
+                onClick = onClick,
+            )
+            .heightIn(min = 48.dp),
     ) {
-        Text(
-            text = label,
-            color = if (selected) BlinkText else BlinkTextMuted,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
+        Box(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                color = if (selected) BlinkText else BlinkTextMuted,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
     }
 }
 
@@ -1400,7 +1447,8 @@ internal fun BlinkCard(content: @Composable () -> Unit) {
     Surface(
         color = BlinkSurface,
         border = BorderStroke(1.dp, BlinkBorder),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(BlinkRadius.card),
+        shadowElevation = 2.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Box(modifier = Modifier.padding(16.dp)) {

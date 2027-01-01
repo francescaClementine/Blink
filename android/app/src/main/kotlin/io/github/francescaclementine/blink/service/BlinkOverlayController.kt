@@ -83,7 +83,7 @@ class BlinkOverlayController(
                 return super.dispatchKeyEvent(event)
             }
         }.apply {
-            setBackgroundColor(Color.parseColor("#0F1115"))
+            setBackgroundColor(Color.parseColor("#0C0D18"))
             isFocusableInTouchMode = true
             alpha = 0f
         }
@@ -91,7 +91,7 @@ class BlinkOverlayController(
         // Top-right quiet close button so Back/dismiss is always accessible even in strict mode.
         val closeBtn = TextView(context).apply {
             text = "×"
-            setTextColor(Color.parseColor("#9AA5B4"))
+            setTextColor(Color.parseColor("#A5ABCF"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
             gravity = Gravity.CENTER
             contentDescription = context.getString(R.string.dismiss_break)
@@ -119,7 +119,7 @@ class BlinkOverlayController(
             } else {
                 formatRuleText(config.workSeconds, config.breakSeconds)
             }
-            setTextColor(Color.parseColor("#E8EDF2"))
+            setTextColor(Color.parseColor("#EEF2FF"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f)
             gravity = Gravity.CENTER
             setLineSpacing(dp(4).toFloat(), 1f)
@@ -143,7 +143,7 @@ class BlinkOverlayController(
         val count = TextView(context).apply {
             val initSecs = ceil(remainingMs / 1000.0).toLong().coerceAtLeast(0L)
             text = if (initSecs < 60L) initSecs.toString() else BlinkTimer.formatRemaining(initSecs)
-            setTextColor(Color.parseColor("#E8EDF2"))
+            setTextColor(Color.parseColor("#EEF2FF"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 72f)
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             fontFeatureSettings = "tnum"
@@ -155,7 +155,7 @@ class BlinkOverlayController(
 
         val cueView = TextView(context).apply {
             text = config.breakCaption(cueText)
-            setTextColor(Color.parseColor("#9AA5B4"))
+            setTextColor(Color.parseColor("#A5ABCF"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             gravity = Gravity.CENTER
         }
@@ -178,13 +178,13 @@ class BlinkOverlayController(
         fun makePillButton(label: String, onClick: () -> Unit): Button = Button(context).apply {
             text = label
             isAllCaps = false
-            setTextColor(Color.parseColor("#9AA5B4"))
+            setTextColor(Color.parseColor("#A5ABCF"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(999).toFloat()
                 setColor(Color.TRANSPARENT)
-                setStroke(dp(1), Color.parseColor("#33E8EDF2"))
+                setStroke(dp(1), Color.parseColor("#33EEF2FF"))
             }
             setPadding(dp(24), dp(12), dp(24), dp(12))
             minimumHeight = dp(46)

@@ -8,7 +8,7 @@ import android.view.View
 import kotlin.math.min
 
 /**
- * Smooth Canvas progress ring matching desktop Blink's Cairo ring (#4db6ac accent).
+ * Smooth Canvas progress ring matching desktop Blink's Cairo ring (Indigo Night #818cf8 accent).
  */
 class ProgressRingView(context: Context) : View(context) {
     private val density = resources.displayMetrics.density
@@ -19,19 +19,19 @@ class ProgressRingView(context: Context) : View(context) {
         style = Paint.Style.STROKE
         strokeWidth = strokePx
         strokeCap = Paint.Cap.ROUND
-        color = 0x24E8EDF2
+        color = 0x21EEF2FF
     }
 
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = strokePx
         strokeCap = Paint.Cap.ROUND
-        color = 0xFF4DB6AC.toInt()
+        color = 0xFF818CF8.toInt()
     }
 
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0x104DB6AC
+        color = 0x10818CF8
     }
 
     var progress: Float = 1f

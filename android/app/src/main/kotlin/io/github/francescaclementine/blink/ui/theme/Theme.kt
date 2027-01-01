@@ -18,6 +18,7 @@ private val BlinkColorScheme = darkColorScheme(
     surfaceVariant = BlinkSurfaceHover,
     onSurfaceVariant = BlinkTextMuted,
     outline = BlinkBorder,
+    outlineVariant = BlinkBorderStrong,
 )
 
 @Composable
@@ -25,6 +26,7 @@ fun BlinkTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = BlinkColorScheme,
         typography = Typography,
+        shapes = BlinkShapes,
         content = content,
     )
 }
