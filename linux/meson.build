@@ -204,7 +204,7 @@ executable(
   'blink',
   files('src/main.c', 'src/activity.c', 'src/idle_state.c',
         'src/backup_dialog.c',
-  'src/display_backend.c', 'src/overlay.c', 'src/settings.c',
+  'src/display_backend.c', 'src/onboarding.c', 'src/overlay.c', 'src/settings.c',
         'src/sound.c', 'src/stats_window.c', 'src/tray.c', 'src/hydration.c',
         'src/hydration_store.c'),
   idle_notify_sources,

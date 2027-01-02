@@ -13,6 +13,7 @@ typedef struct {
     void (*on_test_sound)(const char *sound_path, void *user_data);
     void (*on_export_backup)(GtkWindow *parent, void *user_data);
     void (*on_import_backup)(GtkWindow *parent, void *user_data);
+    void (*on_open_setup)(void *user_data);
     void *user_data;
 } BlinkSettingsCallbacks;
 

@@ -110,6 +110,9 @@ void blink_config_set_defaults(BlinkConfig *cfg) {
     cfg->rotating_prompts = true;
     cfg->start_on_login = false;
     cfg->break_note[0] = '\0';
+    cfg->onboarding_done = false;
+    cfg->care_breathing = false;
+    cfg->desk_check = 0;
 }
 
 void blink_config_sanitize(BlinkConfig *cfg) {
@@ -144,6 +147,9 @@ void blink_config_sanitize(BlinkConfig *cfg) {
     }
 
     cfg->sound_path[sizeof(cfg->sound_path) - 1] = '\0';
+
+    cfg->desk_check = (int)sanitize_range(
+        cfg->desk_check, 0, (1 << BLINK_DESK_CHECK_COUNT) - 1, 0);
 }
 
 char *blink_config_default_path(void) {
@@ -172,6 +178,8 @@ bool blink_config_load(BlinkConfig *cfg, const char *path) {
             !g_error_matches(error, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
             g_warning("blink: failed to load config '%s': %s; using defaults",
                       target_path, error->message);
+            /* A damaged file still means Blink has been set up before. */
+            cfg->onboarding_done = true;
         }
         g_clear_error(&error);
         g_key_file_unref(kf);
@@ -220,6 +228,11 @@ bool blink_config_load(BlinkConfig *cfg, const char *path) {
     char *note = g_key_file_get_string(kf, BLINK_CONFIG_GROUP, "break_note", NULL);
     blink_config_set_break_note(cfg, note);
     g_free(note);
+    /* Files written before onboarding existed belong to existing users. */
+    cfg->onboarding_done = read_bool_safe(kf, "onboarding_done", true);
+    cfg->care_breathing = read_bool_safe(kf, "care_breathing", false);
+    cfg->desk_check = (int)read_int64_clamped(
+        kf, "desk_check", 0, (1 << BLINK_DESK_CHECK_COUNT) - 1, 0);
 
     blink_config_sanitize(cfg);
 
@@ -279,6 +292,12 @@ bool blink_config_save(const BlinkConfig *cfg, const char *path) {
                            clean.start_on_login);
 
     g_key_file_set_string(kf, BLINK_CONFIG_GROUP, "break_note", clean.break_note);
+    g_key_file_set_boolean(kf, BLINK_CONFIG_GROUP, "onboarding_done",
+                           clean.onboarding_done);
+    g_key_file_set_boolean(kf, BLINK_CONFIG_GROUP, "care_breathing",
+                           clean.care_breathing);
+    g_key_file_set_integer(kf, BLINK_CONFIG_GROUP, "desk_check",
+                           clean.desk_check);
 
     gsize length = 0;
     GError *error = NULL;

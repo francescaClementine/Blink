@@ -142,6 +142,49 @@
         <item>Rest your eyes closed for a moment.</item>
         <item>Check your posture and drop your shoulders.</item>
     </string-array>
+    <string name="open_setup_guide">Open setup guide</string>
+    <string name="setup_progress">STEP %1$d OF %2$d</string>
+    <string name="setup_skip">Skip setup</string>
+    <string name="setup_close">Close</string>
+    <string name="setup_back">Back</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_care_title">What would you like to look after?</string>
+    <string name="setup_care_subtitle">Choose as many as you like.</string>
+    <string name="setup_eyes">Eyes</string>
+    <string name="setup_eyes_detail">Regular look-away breaks. Always on.</string>
+    <string name="setup_movement">Movement</string>
+    <string name="setup_movement_detail">A reminder to stretch every 60 minutes.</string>
+    <string name="setup_breathing">Breathing</string>
+    <string name="setup_hydration">Hydration</string>
+    <string name="setup_hydration_detail">A daily water goal and a 60-minute reminder.</string>
+    <string name="setup_not_available_detail">Not available yet. Blink will remember your interest.</string>
+    <string name="setup_rhythm_title">Pick a starting rhythm</string>
+    <string name="setup_rhythm_subtitle">You can fine-tune this in Settings at any time.</string>
+    <string name="setup_rhythm_gentle">Gentle</string>
+    <string name="setup_rhythm_balanced">Balanced</string>
+    <string name="setup_rhythm_focus">Focus</string>
+    <string name="setup_rhythm_detail">Every %1$d minutes, rest for %2$d seconds.</string>
+    <string name="setup_rhythm_keep">Keep my schedule</string>
+    <string name="setup_rhythm_keep_detail">Leave the timings from Settings as they are.</string>
+    <string name="setup_permissions_title">How should breaks reach you?</string>
+    <string name="setup_permissions_subtitle">Blink works either way, and you can change this later in Settings.</string>
+    <string name="setup_overlay_detail">Shows the break over other apps. Android asks you to allow this on its own settings page.</string>
+    <string name="setup_notifications_detail">Notifications show the countdown and let you know when a break starts.</string>
+    <string name="setup_notifications_declined">No problem. You can allow notifications later in Settings.</string>
+    <string name="setup_allow_overlay">Allow full-screen breaks</string>
+    <string name="setup_overlay_allowed">Full-screen breaks are allowed</string>
+    <string name="setup_notifications_allowed">Notifications are allowed</string>
+    <string name="setup_desk_title">Quick desk check</string>
+    <string name="setup_desk_subtitle">Optional. Tick what already feels right.</string>
+    <string name="setup_desk_screen">Screen at eye level</string>
+    <string name="setup_desk_screen_detail">The top edge sits level with your eyes.</string>
+    <string name="setup_desk_distance">About an arm’s length away</string>
+    <string name="setup_desk_distance_detail">Your fingertips just reach the screen.</string>
+    <string name="setup_desk_shoulders">Relaxed shoulders</string>
+    <string name="setup_desk_shoulders_detail">Shoulders down, elbows close to your sides.</string>
+    <string name="setup_desk_brightness">Comfortable brightness</string>
+    <string name="setup_desk_brightness_detail">The screen matches the light in the room.</string>
     <string name="movement_safety_text">Move gently. Stop any cue that causes pain, numbness, dizziness, or sharp discomfort. Skip movements that do not suit your body. This guidance is general information and is not medical advice.</string>
     <string-array name="movement_cues">
         <item>Step 1 of 4. Neck tilt. Slowly tilt your head toward one shoulder. Switch sides halfway. Keep the range small and comfortable.</item>

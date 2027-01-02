@@ -19,6 +19,7 @@ Lightweight, offline 20-20-20 eye break reminder written in **C11**, **GTK3**, *
 - **Full-screen multi-monitor overlay** — `#0f1115` dark theme bundled via GResource, `#4db6ac` teal accent, tabular countdown, animated Cairo progress ring, fade in/out, responsive scaling, and RandR hotplug handling. Zero windows or redraw timers kept while hidden.
 - **Never traps input** — no keyboard/pointer grabs and no `override-redirect`; `Esc` always dismisses, even in strict mode.
 - **Activity awareness** — XScreenSaver idle pause (2 min) / reset (5 min), fullscreen deferral (`_NET_WM_STATE_FULLSCREEN`), screen-lock pause, and suspend reset.
+- **First-run setup** — skippable and shown once: what to look after, a starting rhythm, and an optional desk check. Reopen it from **Settings → Setup guide**.
 - **Local config & stats** — `~/.config/blink/config.ini` (`GKeyFile`, safe fallback) and `~/.local/share/blink/stats.csv` with lazy Today / 7-day / 30-day windows.
 
 ## Build & Install

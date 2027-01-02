@@ -7,6 +7,13 @@ enum class BreakMode {
     OVERLAY,
 }
 
+/** Starting schedules offered during setup; same values as linux/src/presets.h. */
+enum class BreakRhythm(val workSeconds: Int, val breakSeconds: Int, val snoozeSeconds: Int) {
+    GENTLE(15 * 60, 30, 5 * 60),
+    BALANCED(20 * 60, 20, 5 * 60),
+    FOCUS(45 * 60, 45, 10 * 60),
+}
+
 data class BlinkConfig(
     val workSeconds: Int = DEFAULT_WORK_SECONDS,
     val breakSeconds: Int = DEFAULT_BREAK_SECONDS,
@@ -20,7 +27,22 @@ data class BlinkConfig(
     val rotatingPrompts: Boolean = true,
     val startOnBoot: Boolean = false,
     val personalBreakNote: String = "",
+    val onboardingDone: Boolean = false,
+    val careBreathing: Boolean = false,
+    /** One bit per item of the desk checklist. */
+    val deskCheck: Int = 0,
 ) {
+    /** The rhythm matching this schedule, or null when it was tuned by hand. */
+    fun rhythm(): BreakRhythm? = BreakRhythm.entries.firstOrNull {
+        it.workSeconds == workSeconds && it.breakSeconds == breakSeconds && it.snoozeSeconds == snoozeSeconds
+    }
+
+    fun withRhythm(rhythm: BreakRhythm): BlinkConfig = copy(
+        workSeconds = rhythm.workSeconds,
+        breakSeconds = rhythm.breakSeconds,
+        snoozeSeconds = rhythm.snoozeSeconds,
+    )
+
     fun breakCaption(prompt: String): String =
         if (personalBreakNote.isBlank()) prompt else "$personalBreakNote\n$prompt"
 
@@ -31,10 +53,12 @@ data class BlinkConfig(
         awayResetSeconds = awayResetSeconds.coerceIn(MIN_AWAY_RESET_SECONDS, MAX_AWAY_RESET_SECONDS),
         soundUri = soundUri.trim(),
         personalBreakNote = limitBreakNote(personalBreakNote.trim()).trimEnd(),
+        deskCheck = deskCheck and ((1 shl DESK_CHECK_COUNT) - 1),
     )
 
     companion object {
         const val MAX_NOTE_LENGTH = 120
+        const val DESK_CHECK_COUNT = 4
 
         // Preserve spaces while typing and avoid cutting a surrogate pair in half.
         fun limitBreakNote(input: String): String {
@@ -79,6 +103,10 @@ class BlinkConfigStore(context: Context) {
             rotatingPrompts = prefs.getBoolean(KEY_ROTATING_PROMPTS, true),
             startOnBoot = prefs.getBoolean(KEY_START_ON_BOOT, false),
             personalBreakNote = prefs.getString(KEY_PERSONAL_BREAK_NOTE, "").orEmpty(),
+            // Settings saved before onboarding existed belong to an existing user.
+            onboardingDone = prefs.getBoolean(KEY_ONBOARDING_DONE, prefs.contains(KEY_WORK_SECONDS)),
+            careBreathing = prefs.getBoolean(KEY_CARE_BREATHING, false),
+            deskCheck = prefs.getInt(KEY_DESK_CHECK, 0),
         ).sanitized()
     }
 
@@ -97,6 +125,9 @@ class BlinkConfigStore(context: Context) {
             .putBoolean(KEY_ROTATING_PROMPTS, clean.rotatingPrompts)
             .putBoolean(KEY_START_ON_BOOT, clean.startOnBoot)
             .putString(KEY_PERSONAL_BREAK_NOTE, clean.personalBreakNote)
+            .putBoolean(KEY_ONBOARDING_DONE, clean.onboardingDone)
+            .putBoolean(KEY_CARE_BREATHING, clean.careBreathing)
+            .putInt(KEY_DESK_CHECK, clean.deskCheck)
             .apply()
         return clean
     }
@@ -115,5 +146,8 @@ class BlinkConfigStore(context: Context) {
         const val KEY_ROTATING_PROMPTS = "rotatingPrompts"
         const val KEY_PERSONAL_BREAK_NOTE = "personal_break_note"
         const val KEY_START_ON_BOOT = "start_on_boot"
+        const val KEY_ONBOARDING_DONE = "onboarding_done"
+        const val KEY_CARE_BREATHING = "care_breathing"
+        const val KEY_DESK_CHECK = "desk_check"
     }
 }

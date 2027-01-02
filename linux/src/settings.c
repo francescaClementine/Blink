@@ -271,6 +271,15 @@ static void on_cancel_clicked(GtkButton *button, gpointer user_data) {
     }
 }
 
+static void on_setup_clicked(GtkButton *button, gpointer user_data) {
+    (void)button;
+    BlinkSettings *settings = user_data;
+    gtk_widget_destroy(settings->window);
+    if (settings->callbacks.on_open_setup != NULL) {
+        settings->callbacks.on_open_setup(settings->callbacks.user_data);
+    }
+}
+
 static void on_save_clicked(GtkButton *button, gpointer user_data) {
     (void)button;
     BlinkSettings *settings = user_data;
@@ -547,8 +556,10 @@ void blink_settings_show(BlinkSettings *settings, const BlinkConfig *current) {
                        FALSE, 0);
 
     GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_widget_set_halign(buttons, GTK_ALIGN_END);
 
+    GtkWidget *setup_btn = gtk_button_new_with_label("Setup guide");
+    gtk_style_context_add_class(gtk_widget_get_style_context(setup_btn),
+                                "blink-btn");
     GtkWidget *cancel_btn = gtk_button_new_with_label("Cancel");
     gtk_style_context_add_class(gtk_widget_get_style_context(cancel_btn),
                                 "blink-btn");
@@ -558,8 +569,9 @@ void blink_settings_show(BlinkSettings *settings, const BlinkConfig *current) {
     gtk_style_context_add_class(gtk_widget_get_style_context(save_btn),
                                 "blink-btn-primary");
 
-    gtk_box_pack_start(GTK_BOX(buttons), cancel_btn, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(buttons), save_btn, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(buttons), setup_btn, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(buttons), save_btn, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(buttons), cancel_btn, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(root), buttons, FALSE, FALSE, 0);
 
     g_signal_connect(win, "destroy", G_CALLBACK(on_window_destroy), settings);
@@ -571,6 +583,8 @@ void blink_settings_show(BlinkSettings *settings, const BlinkConfig *current) {
                      G_CALLBACK(on_sound_file_clicked), settings);
     g_signal_connect(settings->sound_clear_btn, "clicked",
                      G_CALLBACK(on_sound_clear_clicked), settings);
+    g_signal_connect(setup_btn, "clicked", G_CALLBACK(on_setup_clicked),
+                     settings);
     g_signal_connect(cancel_btn, "clicked", G_CALLBACK(on_cancel_clicked),
                      settings);
     g_signal_connect(save_btn, "clicked", G_CALLBACK(on_save_clicked),
