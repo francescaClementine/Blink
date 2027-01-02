@@ -15,6 +15,8 @@ typedef enum {
     BLINK_REMOTE_PAUSE,
     BLINK_REMOTE_RESUME,
     BLINK_REMOTE_BREAK_NOW,
+    BLINK_REMOTE_SHOW_SETTINGS,
+    BLINK_REMOTE_SHOW_STATS,
 } BlinkRemoteCommandKind;
 
 typedef struct {

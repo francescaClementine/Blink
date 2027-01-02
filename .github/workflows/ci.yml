@@ -30,7 +30,13 @@ jobs:
             libxss-dev \
             libcanberra-dev \
             desktop-file-utils \
-            appstream
+            appstream \
+            xvfb \
+            xauth \
+            dbus-x11 \
+            imagemagick \
+            xdotool \
+            fonts-dejavu-core
 
       - name: Configure and build
         run: |
@@ -53,6 +59,21 @@ jobs:
           meson setup build-san linux -Db_sanitize=address,undefined -Db_lundef=false -Dwayland=enabled
           meson compile -C build-san
           meson test -C build-san --print-errorlogs
+
+      - name: Capture headless UI screenshots
+        run: |
+          xvfb-run -a -s "-screen 0 1280x800x24" \
+            dbus-run-session -- \
+            bash .github/scripts/headless-screenshots.sh build/blink screenshots
+
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blink-ui-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
 
   android:
     runs-on: ubuntu-latest
@@ -82,3 +103,4 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew testDebugUnitTest assembleDebug --no-daemon
+

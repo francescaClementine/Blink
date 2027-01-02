@@ -149,6 +149,8 @@ blink --pause         # pause until resumed
 blink --pause 30      # pause for 30 minutes
 blink --resume        # resume the timer
 blink --break-now     # start a break immediately
+blink --show-settings # open the Settings window
+blink --show-stats    # open the Stats window
 ```
 
 These commands talk to the running instance through the existing single-instance mechanism and exit with a helpful message when no instance is running.

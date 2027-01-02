@@ -42,6 +42,14 @@ static void test_simple_commands(void) {
     char *break_now[] = {"blink", "--break-now", NULL};
     CHECK(parse(break_now, 2, &cmd));
     CHECK(cmd.kind == BLINK_REMOTE_BREAK_NOW);
+
+    char *show_settings[] = {"blink", "--show-settings", NULL};
+    CHECK(parse(show_settings, 2, &cmd));
+    CHECK(cmd.kind == BLINK_REMOTE_SHOW_SETTINGS);
+
+    char *show_stats[] = {"blink", "--show-stats", NULL};
+    CHECK(parse(show_stats, 2, &cmd));
+    CHECK(cmd.kind == BLINK_REMOTE_SHOW_STATS);
 }
 
 static void test_pause_forms(void) {
@@ -99,6 +107,8 @@ static void test_encode_decode_roundtrip(void) {
         {BLINK_REMOTE_STATUS, 0},
         {BLINK_REMOTE_RESUME, 0},
         {BLINK_REMOTE_BREAK_NOW, 0},
+        {BLINK_REMOTE_SHOW_SETTINGS, 0},
+        {BLINK_REMOTE_SHOW_STATS, 0},
         {BLINK_REMOTE_PAUSE, 0},
         {BLINK_REMOTE_PAUSE, 30},
     };

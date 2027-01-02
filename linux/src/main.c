@@ -62,6 +62,8 @@ typedef struct {
     gboolean cli_status;
     gboolean cli_resume;
     gboolean cli_break_now;
+    gboolean cli_show_settings;
+    gboolean cli_show_stats;
     gchar *cli_pause_arg;
     guint timer_source_id;
     guint sigint_id;
@@ -1351,6 +1353,14 @@ static gint on_command_line(GApplication *gapp,
         g_application_command_line_print(cmdline, "break started\n");
         return 0;
     }
+    case BLINK_REMOTE_SHOW_SETTINGS:
+        on_tray_settings(app);
+        g_application_command_line_print(cmdline, "settings opened\n");
+        return 0;
+    case BLINK_REMOTE_SHOW_STATS:
+        on_tray_stats(app);
+        g_application_command_line_print(cmdline, "stats opened\n");
+        return 0;
     case BLINK_REMOTE_NONE:
     default:
         g_application_command_line_printerr(cmdline,
@@ -1417,6 +1427,10 @@ int main(int argc, char **argv) {
          "Resume the running instance timer", NULL},
         {"break-now", 0, 0, G_OPTION_ARG_NONE, &app.cli_break_now,
          "Trigger a break in the running instance immediately", NULL},
+        {"show-settings", 0, 0, G_OPTION_ARG_NONE, &app.cli_show_settings,
+         "Open the Settings window in the running instance", NULL},
+        {"show-stats", 0, 0, G_OPTION_ARG_NONE, &app.cli_show_stats,
+         "Open the Stats window in the running instance", NULL},
         /* No bound variable: unbound main options are delivered to the
          * primary instance in the command line options dictionary. */
         {"blink-remote", 0, G_OPTION_FLAG_HIDDEN, G_OPTION_ARG_STRING, NULL,

@@ -55,6 +55,10 @@ bool blink_cli_remote_parse(int argc,
             kind = BLINK_REMOTE_RESUME;
         } else if (strcmp(arg, "--break-now") == 0) {
             kind = BLINK_REMOTE_BREAK_NOW;
+        } else if (strcmp(arg, "--show-settings") == 0) {
+            kind = BLINK_REMOTE_SHOW_SETTINGS;
+        } else if (strcmp(arg, "--show-stats") == 0) {
+            kind = BLINK_REMOTE_SHOW_STATS;
         } else if (strcmp(arg, "--pause") == 0) {
             kind = BLINK_REMOTE_PAUSE;
             /* An optional following value is the pause length. Anything
@@ -117,6 +121,12 @@ bool blink_cli_remote_encode(const BlinkRemoteCommand *command,
     case BLINK_REMOTE_BREAK_NOW:
         written = snprintf(buf, buf_size, "break-now");
         break;
+    case BLINK_REMOTE_SHOW_SETTINGS:
+        written = snprintf(buf, buf_size, "show-settings");
+        break;
+    case BLINK_REMOTE_SHOW_STATS:
+        written = snprintf(buf, buf_size, "show-stats");
+        break;
     case BLINK_REMOTE_PAUSE:
         if (command->pause_minutes < 0 ||
             command->pause_minutes > BLINK_REMOTE_MAX_PAUSE_MINUTES) {
@@ -145,6 +155,10 @@ bool blink_cli_remote_decode(const char *text, BlinkRemoteCommand *out) {
         out->kind = BLINK_REMOTE_RESUME;
     } else if (strcmp(text, "break-now") == 0) {
         out->kind = BLINK_REMOTE_BREAK_NOW;
+    } else if (strcmp(text, "show-settings") == 0) {
+        out->kind = BLINK_REMOTE_SHOW_SETTINGS;
+    } else if (strcmp(text, "show-stats") == 0) {
+        out->kind = BLINK_REMOTE_SHOW_STATS;
     } else if (strncmp(text, "pause:", 6) == 0) {
         long minutes = 0;
         if (strcmp(text + 6, "0") == 0) {
