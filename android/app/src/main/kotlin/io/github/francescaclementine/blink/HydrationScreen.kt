@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.heightIn
+import io.github.francescaclementine.blink.ui.theme.rememberReducedMotion
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -58,7 +61,7 @@ fun HydrationScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.tab_water), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = BlinkText)
+        Text(stringResource(R.string.tab_water), style = MaterialTheme.typography.headlineSmall, color = BlinkText)
 
         BlinkCard {
             SwitchRow(stringResource(R.string.track_water), enabled, onEnabledChange)
@@ -78,13 +81,17 @@ fun HydrationScreen(
                         OutlinedButton(
                             onClick = { onAddGlass(-HydrationDefaults.GLASS_ML) },
                             enabled = totalMl > 0,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp),
                         ) {
                             Text(stringResource(R.string.undo))
                         }
                         Button(
                             onClick = { onAddGlass(HydrationDefaults.GLASS_ML) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = BlinkAccent,
                                 contentColor = BlinkBg,
@@ -120,17 +127,20 @@ fun HydrationScreen(
 
 @Composable
 private fun WaterCircle(totalMl: Int, goalMl: Int) {
+    val reducedMotion = rememberReducedMotion()
     val level by animateFloatAsState(
         targetValue = (totalMl.toFloat() / goalMl).coerceIn(0f, 1f),
-        animationSpec = tween(600),
+        animationSpec = tween(if (reducedMotion) 0 else 600),
         label = "waterLevel",
     )
-    val phase by rememberInfiniteTransition(label = "wave").animateFloat(
+    val animatedPhase by rememberInfiniteTransition(label = "wave").animateFloat(
         initialValue = 0f,
         targetValue = (2 * PI).toFloat(),
         animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing)),
         label = "wavePhase",
     )
+    // Keep the water still when the system asks for reduced motion.
+    val phase = if (reducedMotion) 0f else animatedPhase
     Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val circle = Path().apply { addOval(Rect(Offset.Zero, size)) }

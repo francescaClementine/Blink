@@ -20,7 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import io.github.francescaclementine.blink.ui.theme.BlinkRingTrack
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -194,7 +197,7 @@ private fun BreakFullScreenContent(
                         center = center,
                     )
                     drawArc(
-                        color = Color(0x24E8EDF2),
+                        color = BlinkRingTrack,
                         startAngle = 0f,
                         sweepAngle = 360f,
                         useCenter = false,
@@ -221,8 +224,7 @@ private fun BreakFullScreenContent(
                         BlinkTimer.formatRemaining(remainingSeconds)
                     },
                     color = BlinkText,
-                    fontSize = 72.sp,
-                    fontWeight = FontWeight.Light,
+                    style = MaterialTheme.typography.displayLarge,
                 )
             }
 
@@ -249,6 +251,7 @@ private fun BreakFullScreenContent(
                 OutlinedButton(
                     onClick = onSnooze,
                     shape = RoundedCornerShape(999.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(snoozeLabel, color = BlinkTextMuted)
                 }
@@ -256,6 +259,7 @@ private fun BreakFullScreenContent(
                     OutlinedButton(
                         onClick = onSkip,
                         shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(stringResource(R.string.skip), color = BlinkTextMuted)
                     }
