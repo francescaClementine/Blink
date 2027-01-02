@@ -84,12 +84,12 @@ Every tagged release on **[GitHub Releases](https://github.com/francescaClementi
 
 ```bash
 # Manjaro / Arch
-sudo pacman -S --needed meson ninja pkgconf glib2 gtk3 \
+sudo pacman -S --needed meson ninja pkgconf glib2 gtk3 json-glib \
   libayatana-appindicator libx11 libxss libcanberra
 
 # Debian / Ubuntu
 sudo apt install meson ninja-build pkg-config libglib2.0-dev libgtk-3-dev \
-  libayatana-appindicator3-dev libx11-dev libxss-dev libcanberra-dev desktop-file-utils appstream
+  libjson-glib-dev libayatana-appindicator3-dev libx11-dev libxss-dev libcanberra-dev desktop-file-utils appstream
 ```
 
 **Linux — Manjaro / Arch (`PKGBUILD`, recommended)**
@@ -155,6 +155,8 @@ These commands talk to the running instance through the existing single-instance
 
 Local files: `~/.config/blink/config.ini` (`GKeyFile`) and `~/.local/share/blink/stats.csv`.
 
+**Back up or move to another computer:** **Settings → Export backup** saves your settings and daily stats to one JSON file, and **Import backup** shows what will change before anything is saved. Importing never lowers the breaks you already have. See [the backup format](docs/backup-format.md).
+
 ### Android
 
 Open **Blink**, pick **Notification** or **Full-screen overlay** under **Settings**, use **Test 15s/5s** if you want a quick check, and tap **Start Blink** on the **Timer** tab. The optional Focus session controls also offer Pomodoro (25/5), Deep work (50/10), and a custom focus duration; the regular cycle resumes after a restorative break. See [android/README.md](android/README.md) for details.
@@ -197,10 +199,10 @@ Release build on `Linux 6.18.68-1-MANJARO x86_64` (single `eDP-1` 1920×1080 dis
 ```text
 blink/
 ├── linux/                 # Everything Linux (C11 / GTK3 / Meson / packaging / screenshots)
-│   ├── src/               # timer, activity, config, stats, hydration, presets, sound, cli_remote, display_backend, overlay, tray, settings, stats_window, main
+│   ├── src/               # timer, activity, config, stats, backup, hydration, presets, sound, cli_remote, display_backend, overlay, tray, settings, stats_window, main
 │   ├── data/              # style.css, GResource, desktop entry, metainfo XML, Open Horizon SVG icons
 │   ├── docs/screenshots/  # Desktop UI screenshots
-│   ├── tests/             # 9 unit test suites (timer, config, stats, hydration, presets, sound, cli_remote, display_backend)
+│   ├── tests/             # 11 unit test suites (timer, config, stats, backup, hydration, presets, sound, cli_remote, display_backend, idle_state)
 │   ├── flatpak/           # Flatpak manifest & Flathub shared-modules submodule
 │   ├── snap/              # Snapcraft recipe (core24 + gnome extension)
 │   ├── WAYLAND.md         # Early Wayland prototype notes

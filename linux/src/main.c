@@ -1,4 +1,5 @@
 #include "activity.h"
+#include "backup_dialog.h"
 #include "cli_remote.h"
 #include "config.h"
 #include "display_backend.h"
@@ -524,8 +525,8 @@ static void on_settings_water_goal(int goal_ml, void *user_data) {
 
 static void on_tray_settings(void *user_data) {
     BlinkApp *app = user_data;
-    blink_settings_show(app->settings, &app->config);
     blink_settings_set_water_goal(app->settings, app->water.goal_ml);
+    blink_settings_show(app->settings, &app->config);
 }
 
 static void on_settings_test_sound(const char *sound_path, void *user_data) {
@@ -558,6 +559,109 @@ static void on_settings_save(const BlinkConfig *config, void *user_data) {
     }
     update_tray(app, now_ms);
     schedule_timer(app);
+}
+
+static BlinkBackupSettings backup_settings(const BlinkApp *app) {
+    return (BlinkBackupSettings){
+        .config = app->config,
+        .water_enabled = app->water.enabled,
+        .water_goal_ml = app->water.goal_ml,
+    };
+}
+
+/* Writes all three files. If one fails, puts the previous contents back. */
+static bool save_imported_backup(const BlinkApp *app,
+                                 const BlinkBackupPlan *plan,
+                                 const Hydration *water) {
+    g_autofree char *water_path = hydration_default_path();
+    if (blink_stats_save(&plan->stats, NULL) &&
+        blink_config_save(&plan->settings.config, NULL) &&
+        hydration_save(water, water_path)) {
+        return true;
+    }
+    (void)blink_stats_save(&app->stats, NULL);
+    (void)blink_config_save(&app->config, NULL);
+    (void)hydration_save(&app->water, water_path);
+    return false;
+}
+
+static bool apply_backup(BlinkApp *app, BlinkBackupPlan *plan) {
+    Hydration water = app->water;
+    water.enabled = plan->settings.water_enabled;
+    hydration_set_goal(&water, plan->settings.water_goal_ml);
+    if (!save_imported_backup(app, plan, &water)) {
+        return false;
+    }
+
+    blink_stats_clear(&app->stats);
+    app->stats = plan->stats;
+    plan->stats.days = NULL;
+    app->stats_dirty = false;
+    app->last_stats_save_mono_ms = blink_timer_monotonic_ms();
+    app->water = water;
+
+    const BlinkConfig *config = &plan->settings.config;
+    (void)blink_timer_set_idle_thresholds_ms(&app->timer,
+                                             config->idle_pause_seconds * 1000,
+                                             config->idle_reset_seconds * 1000);
+    on_settings_save(config, app);
+    return true;
+}
+
+static void on_settings_export_backup(GtkWindow *parent, void *user_data) {
+    BlinkApp *app = user_data;
+    BlinkBackupSettings settings = backup_settings(app);
+    g_autofree char *json = blink_backup_serialize(&settings, &app->stats);
+    blink_backup_dialog_export(parent, json);
+}
+
+static void on_settings_import_backup(GtkWindow *parent, void *user_data) {
+    BlinkApp *app = user_data;
+    gsize length = 0;
+    g_autofree char *data = blink_backup_dialog_open(parent, &length);
+    if (data == NULL) {
+        return;
+    }
+
+    BlinkBackupSettings current = backup_settings(app);
+    BlinkBackupPlan plan;
+    g_autoptr(GError) error = NULL;
+    if (!blink_backup_plan(&plan, data, length, &current, &app->stats,
+                           &error)) {
+        blink_backup_dialog_message(parent, GTK_MESSAGE_ERROR,
+                                    "Nothing was imported", error->message);
+        return;
+    }
+    if (!blink_backup_plan_has_changes(&plan)) {
+        blink_backup_dialog_message(
+            parent, GTK_MESSAGE_INFO, "Nothing to import",
+            "Your settings and stats already include this backup.");
+        blink_backup_plan_clear(&plan);
+        return;
+    }
+    bool accepted = blink_backup_dialog_confirm(parent, &plan);
+    blink_backup_plan_clear(&plan);
+    if (!accepted) {
+        return;
+    }
+
+    /* The timer kept running behind the preview, so merge with what is
+     * recorded now. */
+    current = backup_settings(app);
+    bool imported = blink_backup_plan(&plan, data, length, &current,
+                                      &app->stats, &error) &&
+                    apply_backup(app, &plan);
+    blink_backup_plan_clear(&plan);
+    if (!imported) {
+        blink_backup_dialog_message(
+            parent, GTK_MESSAGE_ERROR, "Could not save the imported data",
+            "Your previous settings and stats were kept.");
+        return;
+    }
+
+    /* Reopen Settings, so Save can't write the old values back. */
+    blink_settings_close(app->settings);
+    on_tray_settings(app);
 }
 
 static void on_tray_quit(void *user_data) {
@@ -992,6 +1096,8 @@ static void on_activate(GApplication *gapp, gpointer user_data) {
         .on_save = on_settings_save,
         .on_water_goal = on_settings_water_goal,
         .on_test_sound = on_settings_test_sound,
+        .on_export_backup = on_settings_export_backup,
+        .on_import_backup = on_settings_import_backup,
         .user_data = app,
     };
     app->settings = blink_settings_new(&settings_cbs);

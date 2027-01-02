@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "settings": {
+    "work_seconds": 1500,
+    "break_seconds": 30,
+    "snooze_seconds": 600,
+    "away_reset_seconds": 420,
+    "idle_pause_seconds": 180,
+    "break_mode": "overlay",
+    "sound_enabled": true,
+    "strict_mode": true,
+    "stretch_reminder_enabled": true,
+    "rotating_prompts": false,
+    "start_automatically": true,
+    "water_enabled": true,
+    "water_goal_ml": 2500,
+    "break_note": "Rest your eyes \"now\" · 👀"
+  },
+  "daily_stats": [
+    {
+      "date": "2026-12-31",
+      "completed_breaks": 12,
+      "skipped_breaks": 2,
+      "snoozed_breaks": 1,
+      "active_seconds": 18000
+    },
+    {
+      "date": "2027-01-01",
+      "completed_breaks": 5,
+      "skipped_breaks": 0,
+      "snoozed_breaks": 3,
+      "active_seconds": 7200
+    }
+  ]
+}

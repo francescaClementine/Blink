@@ -213,6 +213,56 @@ static void on_sound_clear_clicked(GtkButton *button, gpointer user_data) {
     update_sound_picker_ui(settings);
 }
 
+static void on_export_clicked(GtkButton *button, gpointer user_data) {
+    (void)button;
+    BlinkSettings *settings = user_data;
+    if (settings->callbacks.on_export_backup != NULL) {
+        settings->callbacks.on_export_backup(GTK_WINDOW(settings->window),
+                                             settings->callbacks.user_data);
+    }
+}
+
+static void on_import_clicked(GtkButton *button, gpointer user_data) {
+    (void)button;
+    BlinkSettings *settings = user_data;
+    if (settings->callbacks.on_import_backup != NULL) {
+        settings->callbacks.on_import_backup(GTK_WINDOW(settings->window),
+                                             settings->callbacks.user_data);
+    }
+}
+
+static GtkWidget *create_backup_card(BlinkSettings *settings) {
+    GtkWidget *card = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_style_context_add_class(gtk_widget_get_style_context(card),
+                                "blink-card");
+    GtkWidget *label = gtk_label_new("Settings and stats");
+    gtk_widget_set_halign(label, GTK_ALIGN_START);
+    gtk_style_context_add_class(gtk_widget_get_style_context(label),
+                                "blink-row-label");
+    gtk_box_pack_start(GTK_BOX(card), label, TRUE, TRUE, 0);
+
+    const struct {
+        const char *label;
+        const char *tooltip;
+        GCallback callback;
+    } actions[] = {
+        {"Export backup", "Save your settings and stats to one file",
+         G_CALLBACK(on_export_clicked)},
+        {"Import backup", "Load a backup from this or another device",
+         G_CALLBACK(on_import_clicked)},
+    };
+    for (size_t i = 0; i < G_N_ELEMENTS(actions); i++) {
+        GtkWidget *button = gtk_button_new_with_label(actions[i].label);
+        gtk_widget_set_tooltip_text(button, actions[i].tooltip);
+        GtkStyleContext *style = gtk_widget_get_style_context(button);
+        gtk_style_context_add_class(style, "blink-btn");
+        gtk_style_context_add_class(style, "blink-btn-compact");
+        g_signal_connect(button, "clicked", actions[i].callback, settings);
+        gtk_box_pack_start(GTK_BOX(card), button, FALSE, FALSE, 0);
+    }
+    return card;
+}
+
 static void on_cancel_clicked(GtkButton *button, gpointer user_data) {
     (void)button;
     BlinkSettings *settings = user_data;
@@ -314,6 +364,11 @@ void blink_settings_show(BlinkSettings *settings, const BlinkConfig *current) {
     gtk_container_set_border_width(GTK_CONTAINER(win), 24);
     gtk_style_context_add_class(gtk_widget_get_style_context(win),
                                 "blink-dialog");
+
+    /* Modal dialogs opened from here must not block Esc on a break. */
+    GtkWindowGroup *group = gtk_window_group_new();
+    gtk_window_group_add_window(group, GTK_WINDOW(win));
+    g_object_unref(group);
 
     GtkWidget *root = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
     gtk_container_add(GTK_CONTAINER(win), root);
@@ -488,6 +543,8 @@ void blink_settings_show(BlinkSettings *settings, const BlinkConfig *current) {
     gtk_grid_attach(GTK_GRID(prefs_grid), settings->break_note_entry, 0, 6, 2, 1);
 
     gtk_box_pack_start(GTK_BOX(root), prefs_card, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(root), create_backup_card(settings), FALSE,
+                       FALSE, 0);
 
     GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     gtk_widget_set_halign(buttons, GTK_ALIGN_END);
@@ -522,6 +579,12 @@ void blink_settings_show(BlinkSettings *settings, const BlinkConfig *current) {
     settings->window = win;
     update_sound_picker_ui(settings);
     gtk_widget_show_all(win);
+}
+
+void blink_settings_close(BlinkSettings *settings) {
+    if (settings != NULL && settings->window != NULL) {
+        gtk_widget_destroy(settings->window);
+    }
 }
 
 void blink_settings_free(BlinkSettings *settings) {

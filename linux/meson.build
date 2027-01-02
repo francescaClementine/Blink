@@ -19,6 +19,7 @@ appindicator_dep = dependency('ayatana-appindicator3-0.1')
 x11_dep = dependency('x11')
 xscrnsaver_dep = dependency('xscrnsaver')
 canberra_dep = dependency('libcanberra')
+json_glib_dep = dependency('json-glib-1.0')
 wayland_dep = dependency('gtk-layer-shell-0', required: get_option('wayland'))
 wayland_args = []
 if wayland_dep.found()
@@ -89,6 +90,14 @@ blink_stats_lib = static_library(
   dependencies: [glib_dep],
 )
 
+blink_backup_lib = static_library(
+  'blink_backup',
+  files('src/backup.c'),
+  include_directories: include_directories('src'),
+  link_with: [blink_config_lib, blink_stats_lib],
+  dependencies: [glib_dep, json_glib_dep],
+)
+
 test_presets = executable('test_presets', 'tests/test_presets.c',
   include_directories: include_directories('src'))
 test('presets', test_presets)
@@ -126,6 +135,15 @@ test_stats = executable(
   dependencies: [glib_dep],
 )
 test('stats', test_stats)
+
+test_backup = executable(
+  'test_backup',
+  files('tests/test_backup.c'),
+  include_directories: include_directories('src'),
+  link_with: blink_backup_lib,
+  dependencies: [glib_dep],
+)
+test('backup', test_backup, args: files('tests/data/backup-v1.json'))
 
 test_hydration = executable(
   'test_hydration',
@@ -185,13 +203,15 @@ blink_resources = gnome.compile_resources(
 executable(
   'blink',
   files('src/main.c', 'src/activity.c', 'src/idle_state.c',
+        'src/backup_dialog.c',
   'src/display_backend.c', 'src/overlay.c', 'src/settings.c',
         'src/sound.c', 'src/stats_window.c', 'src/tray.c', 'src/hydration.c',
         'src/hydration_store.c'),
   idle_notify_sources,
   blink_resources,
   c_args: idle_notify_args,
-  link_with: [blink_timer_lib, blink_focus_session_lib, blink_cli_remote_lib, blink_config_lib, blink_stats_lib],
+  link_with: [blink_timer_lib, blink_focus_session_lib, blink_cli_remote_lib, blink_config_lib,
+              blink_stats_lib, blink_backup_lib],
   dependencies: [
     glib_dep,
     gio_dep,

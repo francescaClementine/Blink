@@ -10,6 +10,7 @@ license=('MIT')
 depends=(
   'glib2'
   'gtk3'
+  'json-glib'
   'libayatana-appindicator'
   'libcanberra'
   'libx11'

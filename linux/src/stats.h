@@ -49,6 +49,16 @@ void blink_stats_record_completed(BlinkStats *stats);
 void blink_stats_record_skipped(BlinkStats *stats);
 void blink_stats_record_snoozed(BlinkStats *stats);
 void blink_stats_add_active_ms(BlinkStats *stats, int64_t delta_ms);
+typedef enum {
+    BLINK_STATS_DAY_UNCHANGED,
+    BLINK_STATS_DAY_UPDATED,
+    BLINK_STATS_DAY_ADDED,
+} BlinkStatsDayChange;
+
+/* Keeps the larger value of each counter, so merging the same day twice
+ * changes nothing and recorded breaks are never lost. */
+BlinkStatsDayChange blink_stats_merge_day(BlinkStats *stats,
+                                          const BlinkDailyStats *day);
 bool blink_stats_rollover(BlinkStats *stats, BlinkDate current_date);
 
 const BlinkDailyStats *blink_stats_get_day(const BlinkStats *stats,

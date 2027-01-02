@@ -26,6 +26,7 @@ jobs:
             pkg-config \
             libglib2.0-dev \
             libgtk-3-dev \
+            libjson-glib-dev \
             libayatana-appindicator3-dev \
             libx11-dev \
             libxss-dev \
@@ -75,7 +76,7 @@ jobs:
             archlinux:latest \
             bash -euxc '
               pacman -Syu --noconfirm --needed \
-                base-devel meson ninja pkgconf glib2 gtk3 \
+                base-devel meson ninja pkgconf glib2 gtk3 json-glib \
                 libayatana-appindicator libx11 libxss libcanberra
               useradd -m builder
               cp -a /work /home/builder/blink
@@ -106,6 +107,7 @@ jobs:
             pkg-config \
             libglib2.0-dev \
             libgtk-3-dev \
+            libjson-glib-dev \
             libayatana-appindicator3-dev \
             libx11-dev \
             libxss-dev \

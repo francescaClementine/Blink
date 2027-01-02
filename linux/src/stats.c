@@ -328,6 +328,32 @@ void blink_stats_add_active_ms(BlinkStats *stats, int64_t delta_ms) {
     }
 }
 
+BlinkStatsDayChange blink_stats_merge_day(BlinkStats *stats,
+                                          const BlinkDailyStats *day) {
+    bool is_new = blink_stats_get_day(stats, day->date) == NULL;
+    BlinkDailyStats *mine = get_or_create_day(stats, day->date);
+    if (mine == NULL) {
+        return BLINK_STATS_DAY_UNCHANGED;
+    }
+
+    BlinkDailyStats merged = {
+        .date = mine->date,
+        .completed_breaks = MAX(mine->completed_breaks, day->completed_breaks),
+        .skipped_breaks = MAX(mine->skipped_breaks, day->skipped_breaks),
+        .snoozed_breaks = MAX(mine->snoozed_breaks, day->snoozed_breaks),
+        .active_seconds = MAX(mine->active_seconds, day->active_seconds),
+    };
+    bool changed = merged.completed_breaks != mine->completed_breaks ||
+                   merged.skipped_breaks != mine->skipped_breaks ||
+                   merged.snoozed_breaks != mine->snoozed_breaks ||
+                   merged.active_seconds != mine->active_seconds;
+    *mine = merged;
+    if (is_new) {
+        return BLINK_STATS_DAY_ADDED;
+    }
+    return changed ? BLINK_STATS_DAY_UPDATED : BLINK_STATS_DAY_UNCHANGED;
+}
+
 bool blink_stats_rollover(BlinkStats *stats, BlinkDate current_date) {
     if (stats == NULL) {
         return false;
